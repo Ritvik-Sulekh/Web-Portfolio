@@ -1,0 +1,225 @@
+/* components/navbar/sub/navlinks/navlinks.css
+   17 pages grouped into 4 section menus. Opens on hover AND focus-within, so
+   the keyboard path works without JS; navlinks.js only adds Escape + arrows. */
+
+.navlinks__list {
+  display: flex;
+  align-items: center;
+  gap: var(--nl-gap);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.navlinks__group { position: relative; }
+
+.navlinks__trigger,
+.navlinks__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--nl-pad-y) var(--nl-pad-x);
+  background: none;
+  border: 0;
+  border-radius: var(--nl-radius);
+  font-size: var(--nl-font);
+  font-weight: var(--nl-weight);
+  color: var(--nl-fg);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--nl-dur) var(--ease-out),
+              color var(--nl-dur) var(--ease-out);
+}
+
+.navlinks__trigger:is(:hover, :focus-visible),
+.navlinks__item:is(:hover, :focus-visible) {
+  background: var(--nl-bg-hover);
+  color: var(--nl-fg-hover);
+}
+
+.navlinks__group:has([aria-current="page"]) > .navlinks__trigger { color: var(--nl-fg-active); }
+
+/* Current page inside the menu: the same language the sidebar panel uses
+   for its active links (accent-soft pill + accent text), so "you are here"
+   is unmistakable. It used to differ from other items by text colour
+   alone, which was the same colour they all already had. */
+.navlinks__item[aria-current="page"] {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-weight: var(--fw-semi);
+}
+
+/* Active-section marker: an underline spanning the label, drawn with ::after
+   so it is out of flow and does not shift the trigger's flex layout. */
+.navlinks__trigger { position: relative; }
+
+.navlinks__group:has([aria-current="page"]) > .navlinks__trigger::after {
+  content: '';
+  position: absolute;
+  inset-inline: var(--nl-pad-x);
+  inset-block-end: var(--nl-marker-offset);
+  height: var(--nl-marker-h);
+  border-radius: var(--nl-marker-h);
+  background: var(--nl-marker);
+}
+
+.navlinks__menu {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-2));
+  inset-inline-end: 0;
+  min-width: var(--nl-menu-w);
+  margin: 0;
+  padding: var(--space-2);
+  list-style: none;
+  background: var(--nl-menu-bg);
+  border: var(--border-1) solid var(--nl-menu-border);
+  border-radius: var(--radius-4);
+  box-shadow: var(--shadow-3);
+
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px) scale(.98);
+  transition: opacity var(--nl-dur) var(--ease-out),
+              transform var(--nl-dur) var(--ease-out),
+              visibility var(--nl-dur);
+}
+
+.navlinks__group:hover > .navlinks__menu,
+.navlinks__group:focus-within > .navlinks__menu,
+.navlinks__group[data-open] > .navlinks__menu {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+/* Staggered open: each item lifts in ~30ms after the one above, so the
+   menu reads as a list of destinations rather than one stamped panel.
+   Scoped to the open states only, and `backwards` (not `both`) so that
+   once the entrance finishes the item's own hover transform works again.
+   The global reduced-motion rule cancels the duration; the delay is
+   cancelled at the foot of this file. */
+@keyframes nl-item-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.navlinks__group:is(:hover, :focus-within, [data-open]) > .navlinks__menu > li {
+  animation: nl-item-in var(--nl-dur) var(--ease-out) backwards;
+}
+.navlinks__group:is(:hover, :focus-within, [data-open]) > .navlinks__menu > li:nth-child(2) { animation-delay: 30ms; }
+.navlinks__group:is(:hover, :focus-within, [data-open]) > .navlinks__menu > li:nth-child(3) { animation-delay: 60ms; }
+.navlinks__group:is(:hover, :focus-within, [data-open]) > .navlinks__menu > li:nth-child(4) { animation-delay: 90ms; }
+.navlinks__group:is(:hover, :focus-within, [data-open]) > .navlinks__menu > li:nth-child(5) { animation-delay: 120ms; }
+
+/* Flat links: same trigger styling, no dropdown, and the active underline
+   applies directly rather than through :has(). */
+.navlinks__flat > .navlinks__trigger { text-decoration: none; }
+.navlinks__flat > .navlinks__trigger[aria-current="page"] { color: var(--nl-fg-active); }
+.navlinks__flat > .navlinks__trigger[aria-current="page"]::after {
+  content: '';
+  position: absolute;
+  inset-inline: var(--nl-pad-x);
+  inset-block-end: var(--nl-marker-offset);
+  height: var(--nl-marker-h);
+  border-radius: var(--nl-marker-h);
+  background: var(--nl-marker);
+}
+
+.navlinks__chev {
+  transform: rotate(90deg);
+  opacity: .7;
+  transition: transform var(--nl-dur) var(--ease-out);
+}
+.navlinks__group:hover > .navlinks__trigger .navlinks__chev,
+.navlinks__group:focus-within > .navlinks__trigger .navlinks__chev,
+.navlinks__group[data-open] > .navlinks__trigger .navlinks__chev {
+  transform: rotate(270deg);
+}
+
+.navlinks__item {
+  position: relative;
+  width: 100%;
+  align-items: start;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-3);
+  font-size: var(--step--1);
+  font-weight: var(--fw-medium);
+  transition: background-color var(--nl-dur) var(--ease-out),
+              color var(--nl-dur) var(--ease-out),
+              transform var(--nl-dur) var(--ease-out);
+}
+
+.navlinks__item:hover {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  transform: translateX(4px);
+}
+
+/* Left accent bar, shared by hover/focus and the current page: it grows in
+   on hover and stays for the page you are on, tying the two states into
+   one visual language. scaleX keeps it out of flow; no layout shift. */
+.navlinks__item::before {
+  content: '';
+  position: absolute;
+  inset-block: .35rem;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--nl-dur) var(--ease-out);
+}
+
+.navlinks__item:hover::before,
+.navlinks__item:focus-visible::before,
+.navlinks__item[aria-current="page"]::before { transform: scaleX(1); }
+
+.navlinks__emoji {
+  flex: none;
+  font-size: 1em;
+  line-height: 1.4;
+  width: 1.35em;
+  text-align: center;
+}
+/* ─── Below 56rem the same markup is the mobile panel: everything visible,
+       no dropdowns, section names become plain headings. ─── */
+@media (max-width: 56rem) {
+  .navlinks__list { flex-direction: column; align-items: stretch; gap: var(--space-4); }
+
+  /* A rule BETWEEN sections, not above every one: `+` skips the first, so the
+     panel does not open with a stray line under the search box (D111). The
+     divider sits on the group, above its heading, so the heading stays welded
+     to the links it labels rather than floating between two blocks. */
+  .navlinks__group + .navlinks__group {
+    margin-block-start: var(--nl-sec-gap);
+    padding-block-start: var(--nl-sec-gap);
+    border-block-start: var(--border-1) solid var(--nl-sec-rule);
+  }
+
+  .navlinks__group > .navlinks__trigger {
+    pointer-events: none;
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+  .navlinks__group > .navlinks__trigger .icon,
+  .navlinks__group > .navlinks__trigger::after { display: none; }
+
+  .navlinks__menu {
+    position: static; opacity: 1; visibility: visible; transform: none;
+    padding: 0; min-width: 0; border: 0; box-shadow: none; background: none;
+  }
+
+  /* Items are always visible here; the stagger is a desktop-open effect
+     only, and a latched :hover after a tap must not re-run it. */
+  .navlinks__group > .navlinks__menu > li { animation: none; }
+}
+
+/* The global reduced-motion rule zeroes animation duration but not delay,
+   so the stagger would still hold later items back. Cancel that too. */
+@media (prefers-reduced-motion: reduce) {
+  .navlinks__menu > li { animation-delay: 0s !important; }
+}

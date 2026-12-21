@@ -1,0 +1,43 @@
+/* components/cvline/cvline.vars.css — L3 */
+
+.section--cvline {
+  /* The date column is FIXED: the rail sits at a calc() off its edge, so
+     every row's rail must land on the same x or the line goes crooked. */
+  --cvline-when:   10.5rem;
+  --cvline-gap:    var(--space-6);
+  --cvline-dot:    .5rem;
+  --cvline-rail:   var(--color-border);
+  --cvline-node:   var(--color-accent);
+  /* Centre of the date's first line (step--1 at line-height 1.4), measured
+     from the row's top edge — the node and the rail's start both hang off
+     this one number. */
+  --cvline-dot-y:  .62rem;
+  --cvline-rail-x: calc(var(--cvline-when) + var(--cvline-gap) / 2);
+
+  /* Card outlines: light green on the white card, white on the green wash.
+     The green is a translucent accent mix so it themes itself (neon in
+     dark); the "white" rides --color-surface — pure white in light, and a
+     hairline one step above the wash in dark so it stays visible. */
+  --cvline-line:     color-mix(in oklab, var(--color-accent) 40%, transparent);
+  --cvline-line-alt: var(--color-surface);
+
+  /* Sub-card highlight: the pink minority. Fill = the green wash's 12%
+     shade in pink, tinted into the off-white so it reads identically on
+     white and green rows; line = the light-green outline's 40% shade in
+     pink. Both ride --color-highlight, pink in both themes since
+     2026-12-20 (the same mapping as hover borders). */
+  --cvline-sub-pink: color-mix(in oklab, var(--color-highlight) 12%, var(--color-bg));
+  --cvline-sub-line: color-mix(in oklab, var(--color-highlight) 40%, transparent);
+}
+
+/* Same browser-support story as section.vars.css: a browser that cannot
+   parse color-mix() would drop the lines and the white card would lose its
+   outline entirely. Solid stand-ins instead — the pink hairline alone still
+   marks the highlighted sub-card. */
+@supports not (color: color-mix(in oklab, red, blue)) {
+  .section--cvline {
+    --cvline-line:     var(--color-accent);
+    --cvline-sub-pink: var(--color-surface-alt);
+    --cvline-sub-line: var(--color-highlight);
+  }
+}

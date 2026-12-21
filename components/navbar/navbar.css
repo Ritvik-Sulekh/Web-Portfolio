@@ -1,0 +1,140 @@
+/* components/navbar/navbar.css — structure only. */
+
+.navbar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-nav);
+  background: var(--nav-bg);
+  color: var(--nav-fg);
+  border-block-end: var(--border-1) solid var(--nav-border);
+  box-shadow: var(--nav-shadow);
+  transition:
+    border-color var(--nav-dur) var(--ease-out),
+    box-shadow   var(--nav-dur) var(--ease-out);
+}
+
+.navbar__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-3);
+  padding-inline: var(--space-5);
+}
+
+/* The frosted blur lives on a pseudo-element, not on the bar itself: an
+   element with backdrop-filter becomes the containing block for its
+   position:fixed descendants, and the search overlay + modal (fixed, inset: 0)
+   are children of the navbar. On the bar itself they would be trapped in a
+   ~69px strip — the dim overlay would only cover the navbar and the results
+   panel would be clipped to a sliver. z-index: -1 keeps the blur above the
+   bar's own background but below its content. */
+@supports (backdrop-filter: blur(1px)) {
+  .navbar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    backdrop-filter: blur(var(--nav-blur)) saturate(var(--nav-satur));
+  }
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .navbar { background: var(--nav-bg-solid); }
+}
+
+.navbar[data-scrolled] { --nav-shadow: var(--nav-shadow-scrolled); }
+
+/* ─── Glass sheen, DARK MODE ONLY (D112) ────────────────────────────────────
+   A green-to-pink wash across the frosted bar, plus a lit bottom edge. Light
+   mode gets none of it: a coloured glow over white reads as a smudge, because
+   glassmorphism needs something dark behind it to look like light passing
+   through glass rather than ink bleeding into paper.
+
+   Painted on ::after with `inset: 0` and `pointer-events: none`, so it covers
+   the bar without joining the layout or intercepting a click. It sits ABOVE the
+   backdrop-filter — which only ever affects what is behind the element — and
+   below the bar's own content by document order. */
+.navbar { position: sticky; isolation: isolate; }
+
+.navbar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: var(--nav-sheen);
+  transition: opacity var(--nav-dur) var(--ease-out);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .navbar::after { opacity: 1; }
+  :root:not([data-theme="light"]) .navbar { border-block-end-color: var(--nav-edge); }
+}
+:root[data-theme="dark"] .navbar::after { opacity: 1; }
+:root[data-theme="dark"] .navbar { border-block-end-color: var(--nav-edge); }
+
+/* Full bleed, edge to edge. A menu bar is not a centred container: it belongs
+   to the window, not to the page's measure. */
+.navbar__inner {
+  width: 100%;
+  padding-inline: var(--nav-pad-x);
+  min-height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  gap: var(--nav-gap);
+}
+
+/* The logo and the theme toggle are the one pair that reads as crowded at
+   `--nav-gap`, because both are round graphics with no side bearing of their
+   own — the wordmark ends and the sun starts. Widened HERE rather than by
+   raising --nav-gap: that gap also separates the five nav groups, and the bar
+   has only 27px of slack at 900px (D98), so a global +8px would spend it three
+   times over and break the fit. One pair, one margin (D102). */
+.navbar__inner > .logo { margin-inline-end: var(--nav-logo-gap); }
+
+.navbar__spacer { flex: 1; }
+
+.navbar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--nav-gap);
+}
+
+.navbar__toggle { display: none; }
+
+/* Desktop: links and the CTA sit inline in the bar. */
+.navbar__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--nav-gap);
+}
+
+/* Nothing in the bar may push it wider than the viewport. Flex children
+   default to min-width:auto, which is what makes a long name overflow
+   instead of shrinking. */
+.navbar__inner > * { min-width: 0; }
+
+/* ─── Mobile: the same nav markup becomes a panel below the bar. ─── */
+@media (max-width: 56rem) {
+  .navbar__toggle { display: inline-flex; }
+
+  /* The same element becomes the dropdown: full width, below the bar,
+     sections stacked. */
+  .navbar__nav {
+    display: none;
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-4);
+    padding: var(--nav-panel-pad);
+    background: var(--nav-panel-bg);
+    border-block-start: var(--border-1) solid var(--nav-panel-border);
+    box-shadow: var(--nav-shadow-scrolled);
+    max-height: calc(100dvh - var(--nav-h));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .navbar[data-open] .navbar__nav { display: flex; }
+}

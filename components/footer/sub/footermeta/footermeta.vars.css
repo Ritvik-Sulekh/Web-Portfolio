@@ -1,0 +1,11 @@
+/* components/footer/sub/footermeta/footermeta.vars.css — L3 */
+
+.footermeta {
+  --fm-fg:     var(--color-text-muted);
+  /* Shrunk below --step--2 so the long open-source line and "Available for
+     new work" fit on ONE row on desktop (flex-wrap still saves mobile from
+     horizontal overflow). */
+  --fm-size:   clamp(.56rem, .50rem + .05vw, .62rem);
+  --fm-gap:    var(--space-3);
+  --fm-dot:    var(--color-good);
+}

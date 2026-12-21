@@ -1,0 +1,8 @@
+/* components/navbar/sub/navflag/navflag.vars.css — L3
+   The flag's own colours are fixed and live in navflag.html.js (D87). The
+   tooltip brings its own tokens (D95). */
+
+.navflag {
+  --nf-size:   1.5rem;
+  --nf-border: var(--color-border-strong);
+}

@@ -1,0 +1,25 @@
+/* components/footer/sub/footerlinks/footerlinks.css */
+
+.footerlinks__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: var(--fl-gap);
+}
+
+.footerlinks__icon {
+  display: grid;
+  place-items: center;
+  width: var(--fl-hit);
+  height: var(--fl-hit);
+  border-radius: var(--fl-radius);
+  color: var(--fl-link-fg);
+  transition: background-color var(--fl-dur) var(--ease-out),
+              color var(--fl-dur) var(--ease-out);
+}
+
+.footerlinks__icon:is(:hover, :focus-visible) {
+  background: var(--fl-bg-hover);
+  color: var(--fl-link-hover);
+}

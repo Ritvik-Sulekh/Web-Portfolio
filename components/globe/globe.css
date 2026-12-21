@@ -1,0 +1,40 @@
+/* components/globe/globe.css */
+
+.globe {
+  /* A flex item inside .section__inner otherwise stretches to the full
+     section width under the default align-items:stretch, even though
+     `inline-flex` keeps its own CONTENT shrink-wrapped — the outer box and
+     the content box are sized by two different rules (D-globe-3). */
+  align-self: flex-start;
+  margin-top: 3.5rem;
+  position: relative;
+  display: inline-flex;
+  filter: drop-shadow(0 6px 16px color-mix(in oklab, var(--color-accent) 22%, transparent));
+}
+
+.globe__canvas {
+  width: var(--globe-size);
+  height: var(--globe-size);
+  cursor: grab;
+  touch-action: none;
+}
+.globe__canvas:active { cursor: grabbing; }
+
+.globe__tip {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: var(--border-1) solid var(--color-border);
+  border-radius: var(--radius-2);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  padding: var(--space-1) var(--space-2);
+  box-shadow: var(--shadow-1);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -140%);
+  transition: opacity var(--dur-fast) var(--ease-out);
+  white-space: nowrap;
+}

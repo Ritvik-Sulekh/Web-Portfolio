@@ -1,0 +1,46 @@
+/* components/footer/footer.css
+   One row: meta left, social icons right (D90). A line of text and five icons
+   do not need a stacked layout or 3rem of padding (D48). */
+
+.footer {
+  /* No margin-block-start here any more: the footer used to just flow at
+     the end of the (then-scrolling) page and needed that gap to separate
+     from whatever content came before it. Now it's a fixed sibling of
+     `main` in the app-shell layout (base.css), sitting flush against
+     whatever main's actual content height happens to be — a margin here
+     would just be dead space between them, and the border/padding already
+     give it a clean edge. */
+  padding-block: var(--ft-pad-y);
+  background: var(--ft-bg);
+  color: var(--ft-fg);
+  box-shadow: 0 -1px 3px rgb(0 0 0 / .02);
+  border-block-start: var(--border-1) solid var(--ft-border);
+  position: relative;
+}
+
+.footer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, var(--color-accent-muted) 50%, transparent 100%);
+  opacity: .3;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.footer > * { position: relative; z-index: 1; }
+
+.footer__inner {
+  width: min(100% - (var(--space-5) * 2), var(--container));
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ft-gap);
+}
+
+/* Below the phone breakpoint the two halves stack, still tight. */
+@media (max-width: 40rem) {
+  .footer__inner { gap: var(--space-3); }
+}

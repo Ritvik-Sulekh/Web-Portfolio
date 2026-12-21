@@ -1,0 +1,73 @@
+/* components/docfinder/docfinder.vars.css — L3 */
+
+.docfinder {
+  --df-gap:        var(--space-5);
+  --df-input-w:    26rem;
+  --df-input-pad:  var(--space-3) var(--space-4);
+  /* The input used to be --color-bg inside a --color-border hairline, which is
+     white-on-white behind a very pale line: nobody saw it. A surface tint plus
+     the stronger border token gives it an edge you can actually find (D86). */
+  --df-border:     var(--color-border-strong);
+  --df-radius:     var(--radius-2);
+  --df-bg:         var(--color-surface);
+  --df-fg:         var(--color-text);
+  --df-muted:      var(--color-text-muted);
+  --df-icon:       var(--color-text-muted);
+  --df-focus:      var(--color-highlight);
+  --df-count-size: var(--step--2);
+  --df-icon-size:  1.05rem;
+
+  /* iOS Safari zooms the page when a focused input is under 16px and never
+     zooms back out. On touch this is pinned to 1rem in absolute units,
+     deliberately off the type scale, because it is a bug fix (D70). */
+  --df-input-size: var(--step--1);
+
+  /* Themed section heading that sits above a run of cards (Certifications,
+     Case Competitions). The title rides a step up in card-weight type, and
+     the count pill beside it gives the bar its size at a glance. */
+  --df-group-title-size:   var(--step-1);
+  --df-group-title-fg:     var(--color-text);
+  --df-group-desc-fg:      var(--color-text-soft);
+  --df-group-rule:         var(--color-border);
+  --df-bar-hover:          var(--color-hover-bg);  /* L3 -> L2 hover role (R13) */
+  --df-bar-chev:           var(--color-text-muted);
+  --df-group-gap:          var(--space-4);   /* head -> its grid */
+  --df-group-section-gap:  var(--space-4);   /* one white bar -> the next */
+}
+
+/* Skills & certifications only: these two pages' cards trade the site-wide
+   pink hover (D106, light mode) for green, so the header wash and the card
+   border match the wash/glow/underline the redesign already fires on hover.
+   Same formulas at the same strengths, accent instead of highlight. .card
+   re-points these vars on itself, so the override must out-specify it. */
+.docfinder[data-finder="skills"] .card,
+.docfinder[data-finder="certs"] .card {
+  --card-header-hover-bg: color-mix(in oklab, var(--color-accent) 14%, transparent);
+  --card-border-hov:     color-mix(in oklab, var(--color-accent) 55%, var(--color-border));
+}
+/* …but every card on those two pages is a `row` now (Batch 3b), and rows
+   take a neutral gray hover instead — no green and no pink anywhere on the
+   fill (user call). Same specificity as the block above, declared after it,
+   so the row wins without dismantling D106 for a future non-row card.
+   The border half above stays: the row hover rules pin border-color anyway. */
+.docfinder[data-finder="skills"] .card--row,
+.docfinder[data-finder="certs"] .card--row {
+  --card-header-hover-bg: transparent;
+}
+
+/* Projects only: its titles wrap the words to catch in <strong>, but Outfit
+   ships no weight above 700 and the card title is already 700, so a <strong>
+   would render identically to the text around it. Dropping this finder's
+   titles to medium gives the marked words a bold to be bold against. Same
+   instance scoping as the skills/certs tweaks above, so no other page's
+   card titles change weight. */
+.docfinder[data-finder="proj"] .card__titletext { font-weight: var(--fw-medium); }
+.docfinder[data-finder="proj"] .card__titletext strong { font-weight: var(--fw-bold); }
+
+@media (pointer: coarse), (max-width: 56rem) {
+  .docfinder {
+    --df-input-size: 1rem;          /* 16px: stops the iOS focus zoom */
+    --df-input-w:    100%;
+    --df-input-pad:  var(--space-3) var(--space-4);
+  }
+}

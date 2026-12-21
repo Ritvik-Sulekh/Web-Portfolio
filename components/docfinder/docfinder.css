@@ -1,0 +1,222 @@
+/* components/docfinder/docfinder.css
+   Search box, then the grid. The grid is `l-grid`, the same auto-fit layout
+   every other card grid uses, so the column count follows the space rather
+   than a breakpoint. */
+
+.docfinder {
+  display: flex;
+  flex-direction: column;
+  gap: var(--df-gap);
+}
+
+/* A denser list of accordion rows reads worse than the old always-open cards
+   at the default grid gap — the extra room here is what keeps rows from
+   reading as one strip now that the border/shadow fix (card.vars.css) is
+   doing the rest of the separating.
+   `align-items: start` overrides the grid default (stretch): cards are
+   disclosures now, not fixed-height panels, so a card opened next to
+   still-closed siblings must NOT drag them up to its new height — that
+   used to be correct when every card was always fully visible (D81), but
+   with an accordion it stretched closed neighbours into a card-shaped void
+   of empty background instead of them keeping their own natural height. */
+.docfinder__grid { --grid-gap: var(--space-6); align-items: start; }
+
+/* Batch 3b — the row treatment: one column, no gap. The hairline under each
+   .card--row is what separates entries (card.css), so the grid's own gap
+   would only double the space between them. Bottom-border-only (no first-
+   child top rule) so Certifications' themed group headings keep their own
+   rule without a specificity fight. */
+.docfinder--rows .docfinder__grid {
+  grid-template-columns: 1fr;
+  --grid-gap: 0;
+}
+
+/* Blog listing (posts): auto-FILL instead of auto-fit, so a short last row
+   keeps the same card width instead of stretching into visibly bigger cards
+   ("big & small" in one grid). stretch equalises height within each row;
+   skills/certs stay `start` because their cards are accordions (D81).
+   `:not(.docfinder--rows)` — this rule out-specifies the row grid above, so
+   without it a row-styled posts grid would silently fall back to multi-
+   column and render the rows side by side. */
+.docfinder[data-finder="posts"]:not(.docfinder--rows) .docfinder__grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--grid-min, 17rem), 100%), 1fr));
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+}
+
+.docfinder__search {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+/* The box carries the border and background; the input inside is bare. That way
+   the icon sits INSIDE the visible field rather than beside it, and the focus
+   ring wraps both. */
+.docfinder__box {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: var(--df-input-w);
+  padding: var(--df-input-pad);
+  background: var(--df-bg);
+  border: 1px solid var(--df-border);
+  border-radius: var(--df-radius);
+}
+
+.docfinder__box:focus-within {
+  border-color: var(--df-focus);
+  outline: 2px solid var(--df-focus);
+  outline-offset: 1px;
+}
+
+.docfinder__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--df-icon);
+}
+
+.docfinder__icon svg {
+  width: var(--df-icon-size);
+  height: var(--df-icon-size);
+}
+
+.docfinder__box:focus-within .docfinder__icon { color: var(--df-focus); }
+
+.docfinder__input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  font-size: var(--df-input-size);
+  color: var(--df-fg);
+  background: none;
+  border: 0;
+}
+
+.docfinder__input::placeholder { color: var(--df-muted); }
+.docfinder__input:focus { outline: none; }   /* the box shows focus instead */
+
+.docfinder__count {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--df-count-size);
+  color: var(--df-muted);
+}
+.docfinder__count:empty { display: none; }
+
+/* The wrapper exists to carry data-find and to be hidden — `align-items:
+   start` above is what stops it (and the card inside it) being stretched to
+   match a taller sibling. */
+.docfinder__item { display: flex; }
+.docfinder__item > * { flex: 1; }   /* a card, a quote, whatever was rendered */
+.docfinder__item[hidden] { display: none; }
+
+.docfinder__empty {
+  margin: 0;
+  color: var(--df-muted);
+}
+
+/* ─── Themed sections (Certifications, Case Competitions) ────────────────────
+   A section is a heading plus its own card grid, so a reader can jump straight
+   to one domain (AI, Strategy, Marketing…) instead of scanning every card.
+   Each section reads as a white bar (prototype port): the <details> box
+   carries the surface, border, radius and resting shadow, and the summary
+   inside it is a transparent button holding the title, the count pill and
+   the chevron. */
+.docfinder__group { display: flex; flex-direction: column; }
+
+.docfinder__group + .docfinder__group { margin-block-start: var(--df-group-section-gap); }
+.docfinder__group[hidden] { display: none; }
+
+.docfinder__groupdisc {
+  background: var(--color-surface);
+  border: 1px solid var(--df-group-rule);
+  border-radius: var(--radius-4);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+  transition: border-color var(--dur-base) var(--ease-out),
+              box-shadow var(--dur-base) var(--ease-out);
+}
+/* Opened, the box leans forward the way the prototype's does. */
+.docfinder__groupdisc[open] {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-2);
+}
+
+.docfinder__grouphead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-4) var(--space-5);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  list-style: none;
+  transition: background-color var(--dur-base) var(--ease-out);
+}
+.docfinder__grouphead::-webkit-details-marker { display: none; }
+.docfinder__grouphead::marker { content: ''; }
+.docfinder__grouphead:hover { background: var(--df-bar-hover); }
+.docfinder__grouphead:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+
+/* The chevron is the row card's border-box "L": closed points down, open
+   points up. */
+.docfinder__grouphead::after {
+  content: '';
+  flex: none;
+  inline-size: .5rem;
+  block-size: .5rem;
+  border-inline-end: 2px solid var(--df-bar-chev);
+  border-block-end: 2px solid var(--df-bar-chev);
+  transform: rotate(45deg);
+  transition: transform var(--dur-base) var(--ease-out),
+              border-color var(--dur-base) var(--ease-out);
+}
+.docfinder__grouphead:hover::after { border-color: var(--color-accent); }
+.docfinder__groupdisc[open] > .docfinder__grouphead::after { transform: rotate(-135deg); }
+
+.docfinder__grouptitle {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--df-group-title-size);
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.01em;
+  color: var(--df-group-title-fg);
+}
+
+/* Count pill (prototype port): the group's size as a chip beside the title,
+   the same idea as the search count. Tokens only (R2). */
+.docfinder__groupmeta {
+  flex: none;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--step--2);
+  font-weight: var(--fw-semi);
+  color: var(--df-muted);
+  background: var(--color-surface-alt);
+  border: 1px solid var(--df-group-rule);
+  border-radius: var(--radius-full);
+  text-align: end;
+}
+
+.docfinder__groupdesc {
+  margin: 0;
+  font-size: var(--step--1);
+  color: var(--df-group-desc-fg);
+}
+
+/* Inside the white box: a hairline under the bar (only when it is open,
+   since the closed bar is a standalone card now), then the description and
+   the grid with room to breathe away from the border. */
+.docfinder__groupbody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--df-group-gap);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-block-start: 1px solid var(--df-group-rule);
+}

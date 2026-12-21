@@ -1,0 +1,14 @@
+/* components/footer/footer.vars.css — L3 */
+
+.footer {
+  --ft-bg:      var(--color-surface);
+  --ft-fg:      var(--color-text-muted);
+  --ft-border:  var(--color-border);
+  --ft-pad-y:   var(--space-1);      /* compact strip (owner request) */
+  --ft-gap:     var(--space-3);
+}
+
+/* Touch gets the room back: bigger hit areas need bigger surrounds. */
+@media (pointer: coarse), (max-width: 56rem) {
+  .footer { --ft-pad-y: var(--space-2); }
+}

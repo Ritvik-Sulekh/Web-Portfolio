@@ -1,0 +1,27 @@
+/* components/globe/globe.vars.css — L3.
+   Land and marker are a pastel pair straight off the L1 ramp (pure graphic,
+   not text, so it can be soft without weakening a role that has to stay
+   legible elsewhere). Ocean is its own light blue rather than a green tint —
+   a globe reads as a globe because the water is blue. All fixed, not
+   light-dark(): a decorative sphere floating on a dark page is closer to the
+   reference than one that goes moody to match the theme. */
+
+.globe {
+  --globe-size:      13rem;
+  --globe-ocean-a:   var(--sky-100);
+  --globe-ocean-b:   var(--sky-300);
+  --globe-ring:      var(--color-border-strong);
+  --globe-land:      var(--green-600);
+  /* The marker used to be a flat pink-300 dot — pastel-on-pastel it all but
+     vanished into the land and ocean stipple. The core is now the vivid
+     brand pink (the favicon mark) so a location reads instantly; the soft
+     pink-300 is kept only as the halo that lifts the pin off the surface
+     and drives the "you are here" pulse. */
+  --globe-marker:      var(--pink-500);
+  --globe-marker-halo: var(--pink-300);
+  --globe-stipple:   var(--sky-300);
+}
+
+@media (pointer: coarse), (max-width: 56rem) {
+  .globe { --globe-size: 11rem; }
+}

@@ -1,0 +1,17 @@
+/* components/footer/sub/footerlinks/footerlinks.vars.css — L3 */
+
+.footerlinks {
+  --fl-gap:        var(--space-1);
+  --fl-hit:        2rem;             /* 32px on a mouse (D61) */
+  --fl-radius:     var(--radius-2);
+  --fl-link-fg:    var(--color-text-muted);
+  --fl-link-hover: var(--color-hover-fg);
+  --fl-bg-hover:   var(--color-hover-bg);
+  --fl-dur:        var(--dur-fast);
+}
+
+/* A finger needs 44px; a cursor does not. Same rule the navbar uses (D55), so
+   R16's touch floor survives while the desktop footer stays a thin strip. */
+@media (pointer: coarse), (max-width: 56rem) {
+  .footerlinks { --fl-hit: 2.75rem; }
+}

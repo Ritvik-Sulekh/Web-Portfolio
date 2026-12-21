@@ -1,0 +1,76 @@
+/* components/hero/hero.vars.css — L3.
+   The "hero image" is a generated radial gradient: 0 bytes vs 100–500 KB. */
+
+.hero {
+  /* Base .hero IS the home hero: every other page passes variant:'page'.
+     These values are therefore index-only, which is why they are tuned to fit
+     one desktop viewport (D63). */
+  --hero-pad-y:      var(--space-7);
+  --hero-gap:        var(--space-4);
+  --hero-align:      start;
+  --hero-text-align: start;
+  --hero-measure:    24ch;
+
+  /* Home fills the viewport less the bar and the footer, so the footer lands on
+     the bottom edge instead of floating with dead space under it. */
+  --hero-home-min:   calc(100dvh - 7.5rem);
+
+  /* When a section follows the hero on the home page, the hero must NOT take
+     the full viewport — it shares the available space with the section below
+     so both fit on one screen without scrolling. */
+  .hero:has(+ .section) {
+    --hero-home-min: 0;
+    --hero-pad-y: var(--space-5);
+  }
+
+  --hero-bg: transparent;
+
+  /* The title wears --step-4; the eyebrow sets no size of its own and takes
+     --step--1 from .u-eyebrow, so the label stays under the heading it labels.
+     Swapped 2026-12-18 and restored the same day: a 45px label over a 13px
+     heading inverts the hierarchy rather than clarifying it. */
+  --hero-title-size: var(--step-4);
+  --hero-title-fg:   var(--color-text);
+  --hero-lead-size:  var(--step-1);
+  --hero-lead-fg:    var(--color-text-soft);
+  --hero-lead-measure: 52ch;
+
+  /* Decoration is the first thing to date a page. The backdrop is now a
+     hairline rule grid at very low contrast and no colour wash: structure
+     rather than effect. Set --hero-glow to var(--glow) to bring the tinted
+     wash back. */
+  --hero-glow:       none;
+  --hero-grid-ink:   transparent;
+  --hero-grid-size:  44px;
+  --hero-mask-ink:   var(--mask-ink);
+
+  --hero-accent:     var(--color-accent);
+}
+
+.hero--center { --hero-align: center; --hero-text-align: center; --hero-measure: 20ch; }
+
+/* The home hero doubles as a sidebar-listed section, so it wears the same
+   card chrome as the surface sections: a TRANSLUCENT LIGHT-GREEN wash of
+   the accent, so the page's green background shows through the card.
+   --color-accent is green in light mode and neon green in dark, so one
+   declaration themes both. The colour is mixed here rather than through an
+   L2 role, so it carries its own @supports fallback at the foot of this
+   file. */
+.hero--tint {
+  --hero-bg: color-mix(in oklab, var(--color-accent) 12%, transparent);
+}
+/* --hero-glow was `none` here and in the base block: one value, written twice
+   (R1). Dropped. --hero-title-size now matches the base only by coincidence, so
+   it stays explicit: home and page titles are separate decisions that happen to
+   agree today, and silently coupling them is how one drifts into the other. */
+.hero--page   { --hero-pad-y: var(--space-8); --hero-title-size: var(--step-4); }
+/* For pages that are one big interactive block below the hero: the padding is
+   height the viewer wants more than the heading does (D69). 9rem to 4rem. */
+.hero--compact { --hero-pad-y: var(--space-6); }
+
+/* Same browser-support story as light-dark() in tokens.css: a browser that
+   cannot parse color-mix() would drop the whole --hero-bg declaration and the
+   tinted card would go transparent. Solid stand-in instead. */
+@supports not (color: color-mix(in oklab, red, blue)) {
+  .hero--tint { --hero-bg: var(--color-surface-alt); }
+}

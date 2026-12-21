@@ -1,0 +1,168 @@
+/* components/cvline/cvline.css — the CV timeline row (Education, Work,
+   Internship, PoRs, Freelance): date + duration badge on the left, a
+   continuous rail with one node per entry, the card on the right. */
+
+/* The ROW stays transparent — its padding is part of the rail's run, and a
+   background there would cut the line between entries. The white / green
+   tint moves onto .cvline__card. Zeroing the 1px border each section
+   carries closes the seam it would otherwise leave in the rail, and
+   --section-pad-y tightens the rhythm: rows read as one timeline, not as
+   stacked cards. (Declared here, not in the .vars file, so it lands after
+   section.vars.css sets the defaults.) */
+.section.section--cvline {
+  background: transparent;
+  border-block-start-width: 0;
+  --section-pad-y: var(--space-5);
+}
+
+.section--cvline .cvline {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--cvline-when) minmax(0, 1fr);
+  gap: var(--cvline-gap);
+  /* Bleed through the section padding so consecutive rails join with no
+     seam; the padding put back inside keeps content exactly where it was. */
+  margin-block: calc(var(--section-pad-y) * -1);
+  padding-block: var(--section-pad-y);
+}
+
+/* Rail + node, drawn with pseudo-elements — no extra DOM. */
+.section--cvline .cvline::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--cvline-rail-x);
+  width: var(--border-1);
+  transform: translateX(-50%);
+  background: var(--cvline-rail);
+}
+
+/* The first row's rail starts at its node instead of running up into the
+   hero (or the Tenure stat that sits between the hero and the rows on Work
+   Experience and Internships, or the intro paragraph on Blog 1). */
+.hero + .section--cvline .cvline::before,
+.section--tight + .section--cvline .cvline::before,
+.section--flush + .section--cvline .cvline::before {
+  inset-block-start: calc(var(--section-pad-y) + var(--cvline-dot-y));
+}
+
+.section--cvline .cvline::after {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(var(--section-pad-y) + var(--cvline-dot-y));
+  inset-inline-start: var(--cvline-rail-x);
+  width: var(--cvline-dot);
+  height: var(--cvline-dot);
+  transform: translateX(-50%);
+  border-radius: var(--radius-full);
+  background: var(--cvline-node);
+  box-shadow: 0 0 0 var(--space-1) var(--color-bg);
+}
+
+/* The card: the old white / green surface, now on the content block so the
+   rail can run past it. Chrome mirrors .section--surface; the outline is
+   light green on white rows (see the line tokens in the .vars file). */
+.section--cvline .cvline__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-6);
+  background: var(--color-surface);
+  border: var(--border-1) solid var(--cvline-line);
+  border-radius: var(--radius-4);
+  box-shadow: var(--shadow-1);
+}
+
+/* Green rows take the accent wash straight off the section's own var —
+   its @supports solid fallback travels with it — and flip the outline to
+   white so the translucent card still reads as a card. */
+.section--cvline.section--green .cvline__card {
+  background: var(--section-bg);
+  border-color: var(--cvline-line-alt);
+}
+
+/* Sub-cards: one dated block (role + date header, bullets) per box. */
+.section--cvline .cvline__subs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.section--cvline .cvline__sub {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-bg);
+  border: var(--border-1) solid var(--color-border);
+  border-radius: var(--radius-3);
+}
+
+/* Grouped stacks (PoRs): a label over its own run of sub-cards; the pink
+   nth-child rhythm counts within each group. */
+.section--cvline .cvline__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Highlight pattern: every SECOND sub-card takes the pink, and a lone one
+   does too — except on a green row, where the off-white reads better
+   against the wash. So 2 sub-cards read 1 off-white + 1 pink, 3 read
+   2 + 1, and pink stays the minority accent at any count. */
+.section--cvline .cvline__sub:nth-child(even),
+.section--cvline:not(.section--green) .cvline__sub:only-child {
+  background: var(--cvline-sub-pink);
+  border-color: var(--cvline-sub-line);
+}
+
+/* Card-format head sizing, mirrored from .section--surface .sectionhead. */
+.section--cvline .sectionhead {
+  --sh-title-size: var(--step-2);
+  --sh-lead-size:  var(--step--1);
+}
+
+/* Date column. */
+.section--cvline .cvline__when {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.section--cvline .cvline__date {
+  font-size: var(--step--1);
+  line-height: 1.4;
+  font-weight: var(--fw-bold);
+}
+.section--cvline .cvline__dur {
+  font-size: var(--step--2);
+  line-height: 1.4;
+  color: var(--color-text-muted);
+  border: var(--border-1) solid var(--color-border);
+  border-radius: var(--radius-full);
+  padding: .1em .55em;
+}
+
+/* Position heads: role left, its own date right — "Final Year … 2023 to
+   2024" — split only when the tail after the last comma really is a date. */
+.section--cvline .cvline__pos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+}
+
+@media (max-width: 40rem) {
+  .section--cvline .cvline {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+    padding-inline-start: var(--space-5);
+    --cvline-rail-x: .4rem;
+  }
+  .section--cvline .cvline__when {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+  .section--cvline .cvline__card { padding: var(--space-4); }
+}

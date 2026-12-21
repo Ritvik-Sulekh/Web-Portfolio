@@ -1,0 +1,22 @@
+/* components/footer/sub/footermeta/footermeta.css
+   Inline: no rule above it, no block padding. It is the LEFT half of a single
+   footer row (D90), not a section of its own. */
+
+.footermeta {
+  /* Inline flow, not flex: the status must trail the copy ON THE SAME LINE
+     (flex + space-between pushed it onto its own row). The item still grows
+     inside .footer__inner, so the social links stay pinned right. */
+  display: block;
+  flex: 1 1 24rem;
+  font-size: var(--fm-size);
+  color: var(--fm-fg);
+}
+
+.footermeta__status { display: inline-flex; align-items: center; gap: var(--space-2); }
+.footermeta__sep { margin-inline: var(--fm-gap) 0; }
+
+.footermeta__dot {
+  width: 7px; height: 7px;
+  border-radius: var(--radius-full);
+  background: var(--fm-dot);
+}
