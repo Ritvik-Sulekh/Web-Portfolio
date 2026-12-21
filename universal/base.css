@@ -1,0 +1,247 @@
+/* universal/base.css — reset, element defaults, layout primitives, utilities.
+   No colour literals. No component styles. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+* { margin: 0; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  height: 100%;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: var(--fw-regular) var(--step-0)/var(--lh-body) var(--font-body);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  /* App shell: the document doesn't scroll, so navbar/footer stay pinned as
+     ordinary flex children; `main` below is the one that scrolls. */
+  height: 100svh;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+
+  /* An unbreakable string (email, credential ID, URL) is the most common
+     cause of horizontal scroll on a 320 px screen. Break it instead. */
+  overflow-wrap: break-word;
+}
+
+/* Subtle background texture for visual depth */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -20%, var(--color-accent-soft) 0%, transparent 50%),
+    radial-gradient(ellipse 60% 40% at 80% 100%, var(--color-accent-muted) 0%, transparent 40%);
+  opacity: .4;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Nothing may push the page sideways. If a child overflows, it scrolls
+   inside its own box (see .u-scroll-x), never the document. */
+html, body { overflow-x: clip; }
+
+/* min-height:0 lets this shrink to the space left and scroll. */
+.main-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  overflow: hidden;
+}
+
+main {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: clip;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  /* Space for the collapsed page-sections panel toggle on the left. */
+  padding-inline-start: var(--panel-toggle-w, 1.75rem);
+}
+/* The panel hides below 56rem (panel.css); its reserved space must go too. */
+@media (max-width: 56rem) {
+  main { padding-inline-start: 0; }
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tracking-tight);
+  text-wrap: balance;
+}
+
+h1 { font-size: var(--step-4); }
+h2 { font-size: var(--step-3); }
+h3 { font-size: var(--step-2); }
+h4 { font-size: var(--step-1); font-weight: var(--fw-semi); }
+
+p, li { text-wrap: pretty; }
+
+a {
+  color: var(--color-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .18em;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+/* Green at rest, pink on hover (D106). */
+a:hover { color: var(--color-hover-fg); }
+
+img, svg, video { display: block; max-width: 100%; height: auto; }
+
+.icon { flex: none; display: inline-block; vertical-align: -.125em; }
+
+ul, ol { padding-inline-start: var(--space-5); }
+
+code, kbd, pre { font-family: var(--font-mono); font-size: .92em; }
+
+code {
+  background: var(--color-surface-alt);
+  padding: .15em .4em;
+  border-radius: var(--radius-1);
+}
+
+hr {
+  border: 0;
+  border-top: var(--border-1) solid var(--color-border);
+  margin-block: var(--space-6);
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-1);
+}
+:focus:not(:focus-visible) { outline: none; }
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+/* Layout primitives */
+
+.l-container {
+  width: min(100% - (var(--space-5) * 2), var(--container));
+  margin-inline: auto;
+}
+
+.l-narrow {
+  width: min(100% - (var(--space-5) * 2), var(--container-narrow));
+  margin-inline: auto;
+}
+
+.l-stack > * + * { margin-block-start: var(--stack-gap, var(--space-4)); }
+
+.l-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cluster-gap, var(--space-3));
+}
+
+.l-grid {
+  display: grid;
+  gap: var(--grid-gap, var(--space-5));
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--grid-min, 17rem), 100%), 1fr));
+  align-items: start;
+}
+
+.l-split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+/* Utilities */
+
+.u-visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.u-skip {
+  position: absolute;
+  inset-inline-start: var(--space-4);
+  inset-block-start: -100%;
+  z-index: var(--z-dialog);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-2);
+  text-decoration: none;
+  transition: inset-block-start var(--dur-fast) var(--ease-out);
+}
+.u-skip:focus { inset-block-start: var(--space-4); }
+
+.u-muted    { color: var(--color-text-muted); }
+.u-soft     { color: var(--color-text-soft); }
+.u-measure  { max-width: var(--measure); }
+.u-mono     { font-family: var(--font-mono); }
+.u-lead     { font-size: var(--step-1); line-height: var(--lh-snug); color: var(--color-text-soft); }
+/* Labels in mono, prose in the text face. That split is the identity (D43). */
+.u-eyebrow  {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.u-defer { content-visibility: auto; contain-intrinsic-size: auto 480px; }
+
+/* Wide content scrolls inside its own box. */
+.u-scroll-x {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+/* Touch pointers get a 44 px minimum on every list link. */
+@media (pointer: coarse) {
+  .navlinks__item,
+  .footerlinks__icon,
+  .searchbar__opt { min-height: 2.75rem; align-items: center; }
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Images: the casual-download deterrent, pairing with site.js's contextmenu
+   and dragstart guards. Taking no pointer events at all means no browser
+   offers "Save image as" on right-click, no drag can start in any engine,
+   and iOS gets no long-press callout — and it all still holds with
+   JavaScript disabled. NOT REAL PROTECTION: anything the browser renders
+   can still be fetched through DevTools, curl or a screenshot; genuine
+   protection needs authenticated hosting, which static GitHub Pages
+   cannot provide. */
+img {
+  user-select: none;
+  -webkit-user-drag: none;
+  -moz-user-drag: none;
+  user-drag: none;
+  -webkit-touch-callout: none;
+  pointer-events: none;
+}

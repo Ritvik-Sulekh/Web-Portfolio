@@ -1,0 +1,14 @@
+{
+  "name": "portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Static portfolio: 18 pages, zero runtime dependencies, built from web.md spec.",
+  "scripts": {
+    "build": "node build/bundle.js && node build/render.js && node build/searchindex.js && node build/smoke.js && node build/budget.js && node build/deploy-check.js",
+    "dev": "npm run build && node build/serve.js",
+    "serve": "node build/serve.js",
+    "check": "node build/smoke.js && node build/budget.js && node build/deploy-check.js"
+  },
+  "engines": { "node": ">=20" }
+}

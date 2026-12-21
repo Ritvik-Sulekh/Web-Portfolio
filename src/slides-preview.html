@@ -1,0 +1,1029 @@
+<!--
+  ============================================================
+  DECK VIEWER  -  body fragment, NOT a page.
+  ------------------------------------------------------------
+  build/render.js wraps this in the site shell (navbar, footer,
+  theme, login gate) and writes slides.html at the output root.
+  Keep it a fragment: no doctype, html, head or body tags.
+
+  LIVE MODE ONLY. The published deck runs inside an iframe sized
+  frame-height + control-bar; .clipper clips the bar away, so the
+  player's own chrome never enters view and no Google wording
+  appears anywhere on the page. The URL is used only by the
+  script, never linked (deterrent grade, same as the login gate).
+
+  The deck layer is INERT: a transparent .hit layer sits over the
+  iframe. That is deliberate - it is what makes the full zoom
+  experience work. Mouse wheel, pinch, drag, double-click and the
+  +/- keys all zoom the live frame, and nothing inside a slide
+  can be clicked (your navbar and footer carry the real links).
+  Navigation is ours: arrows / keys deep-link the player to a
+  slide index (verified: ?slide=N resolves N, clamped at 10).
+  A 3-deep pool (previous / current / next) keeps the neighbours
+  loaded in hidden iframes, so left-right steps swap instantly
+  instead of waiting on the network. The pool warms only AFTER
+  the visible slide is ready (bandwidth goes to slide 1 first),
+  and the lotus loader covers every wait, so a visitor never
+  sees a half-loaded slide.
+
+  Full screen has a built-in fallback (faux mode) for contexts
+  where the Fullscreen API is blocked.
+  ============================================================
+-->
+
+<style>
+  /* ---------- page furniture (site tokens only, no colour literals) ---------- */
+  [hidden]{display:none!important}
+
+  .deckpage .section__inner{
+    display:flex;flex-direction:column;gap:clamp(14px,2vw,22px);
+  }
+
+  .decktag{
+    display:inline-flex;align-items:center;white-space:nowrap;
+    font-family:var(--font-mono);font-size:var(--step--2);font-weight:var(--fw-medium);
+    letter-spacing:var(--tracking-wide);text-transform:uppercase;
+    color:var(--color-accent);background:var(--color-accent-soft);
+    border:1px solid var(--color-border-strong);
+    padding:5px 11px;border-radius:99px;
+  }
+
+  /* ---------- viewer grid: toolbar / arrows + frame ---------- */
+  .deck{
+    width:100%;
+    max-width:min(1500px, calc(66dvh * 16 / 9 + 9rem));
+    margin-inline:auto;
+    display:grid;
+    grid-template-columns:48px minmax(0,1fr) 48px;
+    grid-template-rows:auto auto;
+    grid-template-areas:
+      "bar   bar   bar"
+      "prev  frame next";
+    column-gap:18px;
+    row-gap:14px;
+  }
+
+  /* ---------- toolbar (outside the frame) ---------- */
+  .toolbar{
+    grid-area:bar;
+    display:flex;align-items:center;justify-content:space-between;
+    gap:12px;min-width:0;
+  }
+
+  .slide-card{
+    display:inline-flex;align-items:center;gap:7px;
+    font-variant-numeric:tabular-nums;
+    user-select:none;
+  }
+  .slide-card .num{
+    display:grid;place-items:center;
+    min-width:26px;height:24px;padding:0 7px;
+    border-radius:7px;
+    background:var(--color-accent);color:var(--color-on-accent);
+    font-size:12.5px;font-weight:700;line-height:1;
+  }
+  .slide-card .of{font-size:11.5px;font-weight:600;color:var(--color-text-muted);letter-spacing:.2px}
+
+  .tools{display:flex;align-items:center;gap:8px}
+
+  /* full-screen only hint, centred in the top strip (no extra height) */
+  .fs-hint{
+    display:none;
+    flex:1 1 auto;
+    min-width:0;
+    text-align:center;
+    font-size:11px;
+    line-height:1.2;
+    color:var(--color-text-muted);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    padding:0 10px;
+    user-select:none;
+  }
+
+  .cluster{
+    display:flex;align-items:center;
+    background:var(--color-surface);
+    border:1px solid var(--color-border-strong);
+    border-radius:10px;
+    overflow:hidden;
+  }
+  .cluster button{
+    appearance:none;border:0;background:transparent;color:var(--color-text);
+    width:38px;height:34px;display:grid;place-items:center;
+    cursor:pointer;transition:background .15s ease,color .15s ease;
+  }
+  .cluster button:hover{background:var(--color-hover-bg);color:var(--color-hover-fg)}
+  .cluster button:focus-visible{outline:2px solid var(--color-focus);outline-offset:-3px}
+  .cluster button[disabled]{opacity:.3;cursor:default}
+  .cluster .pct{
+    width:auto;min-width:56px;padding:0 6px;
+    font:inherit;font-size:11.5px;font-weight:550;
+    font-variant-numeric:tabular-nums;color:var(--color-text);
+  }
+
+  .tbtn{
+    appearance:none;
+    width:38px;height:34px;flex:0 0 auto;
+    display:grid;place-items:center;
+    background:var(--color-surface);color:var(--color-text);
+    border:1px solid var(--color-border-strong);
+    border-radius:10px;cursor:pointer;
+    transition:background .15s ease,color .15s ease,border-color .15s ease;
+  }
+  .tbtn:hover{background:var(--color-hover-bg);color:var(--color-hover-fg);border-color:var(--color-hover-border)}
+  .tbtn:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+
+  /* ---------- arrows (outside the frame) ---------- */
+  .nav{
+    width:48px;height:48px;
+    display:grid;place-items:center;
+    justify-self:center;
+    align-self:center;
+    color:var(--color-text);cursor:pointer;
+    background:var(--color-surface);
+    border:1px solid var(--color-border-strong);
+    border-radius:50%;
+    transition:background .16s ease,color .16s ease,transform .12s ease,border-color .16s ease;
+  }
+  .nav.prev{grid-area:prev}
+  .nav.next{grid-area:next}
+  .nav:hover{
+    background:var(--color-hover-bg);color:var(--color-hover-fg);
+    border-color:var(--color-hover-border);
+    transform:translateY(-1px);
+  }
+  .nav:active{transform:translateY(0) scale(.96)}
+  .nav:focus-visible{outline:2px solid var(--color-focus);outline-offset:3px}
+  .nav[disabled]{opacity:.32;pointer-events:none}
+
+  /* ---------- the frame ---------- */
+  /* --gbar: the player's control-bar height. The iframe is that much
+     TALLER than the frame and .clipper clips the excess, so the bar
+     lives permanently below the visible edge (at every zoom level,
+     because the clip scales with the transform). Measured against the
+     live player: .punch-viewer-navbar is exactly 36px tall and the
+     slide is fitted into the space above it, so 40px buys 4px of
+     safety without cutting meaningful slide content. */
+  .frame{
+    grid-area:frame;
+    position:relative;
+    width:100%;
+    aspect-ratio:16/9;
+    min-height:0;
+    background:var(--color-surface-alt);
+    border:1px solid var(--color-border-strong);
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:0 26px 60px -32px rgba(15,23,42,.35), 0 2px 8px rgba(15,23,42,.06);
+    touch-action:none;
+    user-select:none;
+    -webkit-user-select:none;
+    -webkit-touch-callout:none;
+    cursor:default;
+    outline:none;
+    --gbar:40px;
+  }
+
+  .zoomer{
+    position:absolute;inset:0;
+    transform-origin:0 0;
+    will-change:transform;
+    backface-visibility:hidden;
+    transition:opacity .2s ease;
+  }
+  .clipper{position:absolute;inset:0;overflow:hidden}
+  /* player pool: every pooled iframe is sized exactly like the live
+     one, but only .is-active paints. A hidden player keeps its layout
+     box, so the viewer measures correctly and swaps in instantly. */
+  .clipper iframe{
+    position:absolute;top:0;left:0;
+    width:100%;
+    height:calc(100% + var(--gbar));
+    border:0;
+    background:var(--color-surface);
+    visibility:hidden;
+  }
+  .clipper iframe.is-active{visibility:visible}
+
+  /* transparent input surface: this is what makes the live deck zoomable */
+  .hit{position:absolute;inset:0;z-index:2;touch-action:none}
+  .frame.is-zoomed .hit{cursor:grab}
+  .frame.is-dragging .hit{cursor:grabbing}
+
+  /* slide switch: dim + spinner instead of any borrowed UI */
+  .frame.is-loading .zoomer{opacity:.35}
+  .frame.is-loading::after{
+    content:"";position:absolute;left:50%;top:50%;z-index:4;
+    width:34px;height:34px;margin:-17px 0 0 -17px;
+    border-radius:50%;
+    border:3px solid var(--color-border-strong);
+    border-top-color:var(--color-accent);
+    animation:dv-spin .8s linear infinite;
+    pointer-events:none;
+  }
+  @keyframes dv-spin{to{transform:rotate(360deg)}}
+
+  /* toast inside the frame (transient hint only) */
+  .toast{
+    position:absolute;left:50%;bottom:18px;z-index:5;
+    transform:translate(-50%,10px);
+    font-size:12px;color:var(--color-text);
+    background:var(--color-surface);
+    border:1px solid var(--color-border);
+    border-radius:99px;padding:7px 14px;
+    box-shadow:0 12px 30px -18px rgba(15,23,42,.55);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    opacity:0;pointer-events:none;
+    transition:opacity .3s ease,transform .3s ease;
+    white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- full screen (real API + fallback) ---------- */
+  /* Exit control: lives in the toolbar STRIP with the other buttons
+     (never over the slide), and appears only in full screen, where it
+     replaces the toolbar's own toggle: exactly one obvious way out. */
+  .fs-exit{
+    display:none;align-items:center;gap:7px;flex:0 0 auto;
+    height:34px;padding:0 13px;
+    appearance:none;cursor:pointer;
+    background:var(--color-surface);color:var(--color-text);
+    border:1px solid var(--color-border-strong);
+    border-radius:10px;
+    font:inherit;font-size:12px;font-weight:650;letter-spacing:.1px;
+    white-space:nowrap;
+    transition:background .15s ease,color .15s ease,border-color .15s ease;
+  }
+  .fs-exit:hover{background:var(--color-hover-bg);color:var(--color-hover-fg);border-color:var(--color-hover-border)}
+  .fs-exit:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+  .deck:fullscreen .fs-exit,
+  .deck:-webkit-full-screen .fs-exit,
+  .deck.is-faux .fs-exit{display:inline-flex;height:32px;padding:0 11px;font-size:11.5px}
+
+  /* in full screen the toolbar's own toggle steps aside: the exit button
+     above takes its place in the strip, so there is one obvious way out */
+  .deck:fullscreen #fullscreen,
+  .deck:-webkit-full-screen #fullscreen,
+  .deck.is-faux #fullscreen{display:none}
+
+  /* full screen = the deck only. Native full screen never paints the page
+     chrome; this hard-hides it for the fallback overlay as well, so the
+     navbar, footer, page heading and hint line can never show through. */
+  body.fs-lock .navbar,
+  body.fs-lock .footer,
+  body.fs-lock .sectionhead,
+  body.fs-lock .deckpage .foot{visibility:hidden}
+
+  .deck:fullscreen,
+  .deck:-webkit-full-screen,
+  .deck.is-faux{
+    width:100vw;
+    height:100vh;
+    max-width:none;
+    margin:0;
+    padding:8px;
+    background:var(--color-bg);
+    grid-template-columns:34px 34px minmax(0,1fr);
+    grid-template-rows:auto minmax(0,1fr);
+    grid-template-areas:
+      "prev  next  bar"
+      "frame frame frame";
+    gap:6px 8px;
+    align-items:stretch;
+  }
+  .deck.is-faux{position:fixed;inset:0;z-index:400}
+
+  .deck:fullscreen::backdrop{background:var(--color-bg)}
+
+  /* compact chrome in full screen */
+  .deck:fullscreen .nav,
+  .deck:-webkit-full-screen .nav,
+  .deck.is-faux .nav{width:34px;height:34px;align-self:center}
+
+  .deck:fullscreen .toolbar,
+  .deck:-webkit-full-screen .toolbar,
+  .deck.is-faux .toolbar{align-self:center;width:100%;max-width:none;margin:0}
+
+  .deck:fullscreen .slide-card .num,
+  .deck:-webkit-full-screen .slide-card .num,
+  .deck.is-faux .slide-card .num{min-width:24px;height:22px;font-size:12px;padding:0 6px}
+
+  .deck:fullscreen .slide-card .of,
+  .deck:-webkit-full-screen .slide-card .of,
+  .deck.is-faux .slide-card .of{font-size:11px}
+
+  .deck:fullscreen .cluster button,
+  .deck:-webkit-full-screen .cluster button,
+  .deck.is-faux .cluster button{width:34px;height:32px}
+
+  .deck:fullscreen .tbtn,
+  .deck:-webkit-full-screen .tbtn,
+  .deck.is-faux .tbtn{width:34px;height:32px}
+
+  .deck:fullscreen .fs-hint,
+  .deck:-webkit-full-screen .fs-hint,
+  .deck.is-faux .fs-hint{display:block}
+
+  .deck:fullscreen .frame,
+  .deck:-webkit-full-screen .frame,
+  .deck.is-faux .frame{
+    max-width:none;
+    width:100%;
+    height:100%;
+    min-height:0;
+    aspect-ratio:auto;
+    border:0;
+    border-radius:0;
+    box-shadow:none;
+    background:var(--color-surface-alt);
+  }
+
+  .icon-exit{display:none}
+  .deck:fullscreen .icon-expand,
+  .deck:-webkit-full-screen .icon-expand,
+  .deck.is-faux .icon-expand{display:none}
+  .deck:fullscreen .icon-exit,
+  .deck:-webkit-full-screen .icon-exit,
+  .deck.is-faux .icon-exit{display:block}
+
+  body.fs-lock{overflow:hidden}
+
+  /* ---------- hint line ---------- */
+  .foot{
+    margin:0;text-align:center;
+    font-size:11.5px;color:var(--color-text-muted);letter-spacing:.2px;
+  }
+  .foot b{color:var(--color-text);font-weight:600}
+
+  /* ---------- loading screen ---------- */
+  .loader{
+    position:fixed;inset:0;z-index:400;
+    display:grid;place-items:center;align-content:center;gap:14px;
+    background:var(--color-bg);
+    transition:opacity .45s ease;
+  }
+  .loader.is-done{opacity:0;pointer-events:none}
+  .loader__lotus{
+    width:78px;height:78px;color:var(--color-accent);
+    animation:dv-breathe 1.8s ease-in-out infinite;
+  }
+  .loader__lotus .dv-pink{fill:var(--color-highlight)}
+  .loader__text{
+    margin:0;font-family:var(--font-mono);font-size:var(--step--2);
+    letter-spacing:.22em;text-transform:uppercase;color:var(--color-text-muted);
+  }
+  @keyframes dv-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:40rem){
+    .deck{
+      max-width:100%;
+      grid-template-columns:1fr 1fr;
+      grid-template-rows:auto auto auto;
+      grid-template-areas:
+        "bar   bar"
+        "frame frame"
+        "prev  next";
+      row-gap:10px;
+      column-gap:10px;
+    }
+    .nav{width:44px;height:44px}
+    .frame{border-radius:14px}
+    .toast{bottom:12px;font-size:11.5px}
+  }
+
+  /* ---------- touch: a finger needs 44px (R16) ----------
+     Full screen shrinks these controls to 32-34px, and full screen is how a
+     phone reads the deck. A media FEATURE, not a width, so the allowed
+     breakpoint set (26/30/40/56/56.0625rem) is untouched. The full-screen
+     grid is re-stacked the way the page layout already stacks under 40rem
+     (bar, frame, arrows): at 390px the 34px arrow columns cannot hold 44px
+     circles without them overlapping, and the toolbar needs the full width
+     for a 44px exit button. */
+  @media (pointer:coarse){
+    .cluster button{width:44px;height:44px}
+    .cluster .pct{min-width:44px}
+    .tbtn{width:44px;height:44px}
+    .fs-exit{height:44px;padding:0 11px}
+    .deck:fullscreen .cluster button,
+    .deck:-webkit-full-screen .cluster button,
+    .deck.is-faux .cluster button{width:44px;height:44px}
+    .deck:fullscreen .tbtn,
+    .deck:-webkit-full-screen .tbtn,
+    .deck.is-faux .tbtn{width:44px;height:44px}
+    .deck:fullscreen .fs-exit,
+    .deck:-webkit-full-screen .fs-exit,
+    .deck.is-faux .fs-exit{height:44px;padding:0 11px}
+    .deck:fullscreen .nav,
+    .deck:-webkit-full-screen .nav,
+    .deck.is-faux .nav{width:44px;height:44px}
+    .deck:fullscreen,
+    .deck:-webkit-full-screen,
+    .deck.is-faux{
+      grid-template-columns:1fr 1fr;
+      grid-template-rows:auto minmax(0,1fr) auto;
+      grid-template-areas:
+        "bar   bar"
+        "frame frame"
+        "prev  next";
+    }
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{transition-duration:.01ms !important;animation-duration:.01ms !important}
+  }
+
+  @media (max-width:30rem){
+    .fs-hint{display:none !important}
+  }
+
+  /* no printing / no "save as PDF" */
+  @media print{
+    body > *{display:none !important}
+    body::after{
+      content:"This deck is view-only and cannot be printed.";
+      display:block;padding:40px;font:16px/1.6 sans-serif;color:#000;
+    }
+  }
+</style>
+
+<section class="section section--tight deckpage" id="deck">
+  <div class="section__inner">
+
+    <div class="sectionhead">
+      <div class="sectionhead__text">
+        <p class="u-eyebrow">Portfolio deck</p>
+        <h1 class="sectionhead__title">PPT Portfolio</h1>
+        <p class="sectionhead__lead">Ten slides, always live from the source deck. Scroll or pinch to zoom, drag to pan, arrows to move.</p>
+      </div>
+      <div class="sectionhead__action"><span class="decktag">View only</span></div>
+    </div>
+
+    <div class="deck" id="viewer">
+
+      <div class="toolbar">
+        <span class="slide-card" id="counter" role="status" aria-label="Slide 1 of 10">
+          <span class="num" id="curNo">1</span>
+          <span class="of" id="totNo">/ 10</span>
+        </span>
+
+        <span class="fs-hint">Scroll or pinch to zoom in &amp; out &middot; drag to pan &middot; use the arrow buttons to change slides</span>
+
+        <div class="tools">
+          <div class="cluster">
+            <button type="button" id="zoomOut" aria-label="Zoom out">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+            </button>
+            <button type="button" class="pct" id="zoomReset" aria-label="Reset zoom">100%</button>
+            <button type="button" id="zoomIn" aria-label="Zoom in">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </div>
+
+          <button type="button" class="tbtn" id="fullscreen" aria-label="Full screen" aria-pressed="false">
+            <svg class="icon-expand" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                 aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M16 21h3a2 2 0 0 0 2-2v-3M8 21H5a2 2 0 0 1-2-2v-3"/></svg>
+            <svg class="icon-exit" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                 aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/></svg>
+          </button>
+
+          <!-- the exit stays OUTSIDE the frame: in full screen it appears
+               here, in the toolbar strip next to the zoom cluster, so no
+               slide content is ever covered -->
+          <button type="button" class="fs-exit" id="fsExit" aria-label="Exit full screen">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            <span>Exit full screen</span>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="nav prev" id="prev" aria-label="Previous slide">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+             aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+
+      <div class="frame is-loading" id="frame" role="group" aria-label="Slide deck, view only">
+        <div class="zoomer" id="zoomer">
+          <!-- player pool: prev / current / next live here, built by the script -->
+          <div class="clipper" id="clipper"></div>
+        </div>
+        <div class="hit" id="hit" aria-hidden="true"></div>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </div>
+
+      <button type="button" class="nav next" id="next" aria-label="Next slide">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+             aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+
+    </div>
+
+    <p class="foot" id="foot"><b>Scroll or pinch to zoom in &amp; out</b> &middot; drag to pan &middot; use &larr; &rarr; to change slides &middot; f for full screen</p>
+
+  </div>
+</section>
+
+<div class="loader" id="loader" role="status" aria-live="polite">
+  <svg class="loader__lotus" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+    <path d="M8 46C16 52 48 52 56 46" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
+    <path class="dv-pink" d="M32 37C22 38 11 35 5 28C15 25 26 29 32 37Z"/>
+    <path class="dv-pink" d="M32 37C42 38 53 35 59 28C49 25 38 29 32 37Z"/>
+    <path fill="currentColor" opacity=".8" d="M32 37C24 34 17 27 15 17C24 20 30 27 32 37Z"/>
+    <path fill="currentColor" opacity=".8" d="M32 37C40 34 47 27 49 17C40 20 34 27 32 37Z"/>
+    <path fill="currentColor" d="M32 6C39 16 40 27 32 37C24 27 25 16 32 6Z"/>
+  </svg>
+  <p class="loader__text">Loading <span aria-hidden="true">&hellip;</span></p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ==========================================================
+     CONFIG
+     ========================================================== */
+  var CONFIG = {
+    /* Published deck, embedded live: the page is always current.
+       Used by the script only, never linked (deterrent grade,
+       same as the login gate). */
+    embed: 'https://docs.google.com/presentation/d/1-rjLnaFlQklU_Vj32Wknu7pHZcRh-1ktigm9IvwpiR0/embed?start=false&loop=false&delayms=3000',
+    total: 10,          // slides in the deck: counter denominator + wrap point
+    maxZoom: 5,
+    minZoom: 0.5,
+    showHint: true      // the "scroll to zoom" toast once the deck paints
+  };
+
+  var deck    = document.getElementById('viewer');
+  var frame   = document.getElementById('frame');
+  var zoomer  = document.getElementById('zoomer');
+  var hit     = document.getElementById('hit');
+  var loader  = document.getElementById('loader');
+  var elCount = document.getElementById('counter');
+  var elCur   = document.getElementById('curNo');
+  var elTot   = document.getElementById('totNo');
+  var elPct   = document.getElementById('zoomReset');
+  var elToast = document.getElementById('toast');
+  var btnPrev = document.getElementById('prev');
+  var btnNext = document.getElementById('next');
+  var btnZin  = document.getElementById('zoomIn');
+  var btnZout = document.getElementById('zoomOut');
+  var btnFs   = document.getElementById('fullscreen');
+  var btnFsExit = document.getElementById('fsExit');
+
+  /* geometry: s = scale, tx/ty = translation (frame-local px) */
+  var v = { s: 1, tx: 0, ty: 0, fw: 0, fh: 0 };
+  var index = 0;
+  var fsToken = 0;
+
+  /* ---------- layout ---------- */
+
+  function measure() {
+    var r = frame.getBoundingClientRect();
+    v.fw = Math.max(1, Math.round(r.width));
+    v.fh = Math.max(1, Math.round(r.height));
+    paint();
+  }
+
+  function paint() {
+    var w = v.fw * v.s;
+    var h = v.fh * v.s;
+
+    if (w <= v.fw + 0.5) v.tx = (v.fw - w) / 2;
+    else v.tx = Math.min(0, Math.max(v.fw - w, v.tx));
+
+    if (h <= v.fh + 0.5) v.ty = (v.fh - h) / 2;
+    else v.ty = Math.min(0, Math.max(v.fh - h, v.ty));
+
+    zoomer.style.transform =
+      'translate3d(' + v.tx.toFixed(2) + 'px,' + v.ty.toFixed(2) + 'px,0) scale(' + v.s + ')';
+
+    var pct = Math.round(v.s * 100);
+    elPct.textContent = pct + '%';
+    elPct.setAttribute('aria-label', 'Reset zoom, currently ' + pct + ' percent');
+    btnZin.disabled  = v.s >= CONFIG.maxZoom - 0.001;
+    btnZout.disabled = v.s <= CONFIG.minZoom + 0.001;
+    frame.classList.toggle('is-zoomed', v.s > 1.001);
+  }
+
+  /* zoom around a point (frame-local px) */
+  function setZoom(target, px, py) {
+    var s2 = Math.min(CONFIG.maxZoom, Math.max(CONFIG.minZoom, target));
+    if (Math.abs(s2 - v.s) < 0.0005) return;
+
+    var wx = (px - v.tx) / v.s;
+    var wy = (py - v.ty) / v.s;
+
+    v.s = s2;
+    v.tx = px - wx * s2;
+    v.ty = py - wy * s2;
+    paint();
+  }
+
+  /* ---------- slides: a 3-deep pool of live players ----------
+     prev / current / next stay loaded in hidden iframes, so stepping
+     left or right is a visibility swap with no network wait. Anything
+     outside the window is evicted and both neighbours are warmed on
+     every change. A cold jump pays the load once, then stays warm. */
+
+  var clipper = document.getElementById('clipper');
+  var pool = [];       // { n: slide no (1-based), el: iframe, ready: bool }
+  var want = 0;        // slide the viewer should be showing (1-based)
+
+  function wrap1(n) {
+    var t = CONFIG.total;
+    return ((n - 1) % t + t) % t + 1;
+  }
+
+  function ensure(n) {
+    for (var i = 0; i < pool.length; i++) if (pool[i].n === n) return pool[i];
+
+    var el = document.createElement('iframe');
+    el.title = 'Portfolio deck, slide ' + n + ' of ' + CONFIG.total;
+    el.setAttribute('allowfullscreen', '');
+    var entry = { n: n, el: el, ready: false };
+
+    el.addEventListener('load', function () {
+      /* the very first load is the initial about:blank, fired before the
+         deck request has even started. Ignore it: otherwise "ready" would
+         be true before a single slide pixel exists, and both the spinner
+         and the lotus loader would clear early and lie. A cross-origin
+         document (read throws) is the live deck. */
+      var blank = false;
+      try { blank = !!el.contentWindow && /^about:/.test(el.contentWindow.location.href); }
+      catch (err) { blank = false; }
+      if (blank) return;
+
+      entry.ready = true;
+      /* Only the ACTIVE slide may clear the loading surfaces, and the moment
+         it is ready its neighbours warm behind it, never before: three
+         parallel players at boot is what starved slide 1 of bandwidth. */
+      if (n === want) { spinner(false); measure(); warm(n); }
+    });
+
+    clipper.appendChild(el);   // in the document first, then navigate
+    el.src = CONFIG.embed + '&slide=' + n;
+    pool.push(entry);
+    return entry;
+  }
+
+  function activate(n) {
+    for (var i = 0; i < pool.length; i++) {
+      pool[i].el.classList.toggle('is-active', pool[i].n === n);
+    }
+  }
+
+  function evict(center) {
+    var keep = [wrap1(center - 1), center, wrap1(center + 1)];
+    for (var i = pool.length - 1; i >= 0; i--) {
+      if (keep.indexOf(pool[i].n) === -1) {
+        pool[i].el.remove();
+        pool.splice(i, 1);
+      }
+    }
+  }
+
+  function go(i) {
+    var n = CONFIG.total;
+    index = ((i % n) + n) % n;
+    var sn = index + 1;
+
+    v.s = 1; v.tx = 0; v.ty = 0;      // every slide starts fitted
+    paint();
+
+    want = sn;
+    evict(sn);                        // free the window first
+    var entry = ensure(sn);
+    activate(sn);
+    if (entry.ready) { spinner(false); warm(sn); } else spinner(true);
+
+    elCur.textContent = sn;
+    elCount.setAttribute('aria-label', 'Slide ' + sn + ' of ' + n);
+  }
+
+  /* Neighbours warm only once the visible slide is ready: at boot all three
+     players used to load at once and fought over the pipe, which is exactly
+     what kept the lotus on screen. Slide 1 gets the bandwidth first. */
+  function warm(sn) {
+    ensure(wrap1(sn + 1));
+    ensure(wrap1(sn - 1));
+  }
+
+  /* The spinner and the lotus move together: any wait, first paint or a
+     cold slide jump, is covered by the lotus, so a visitor never sees a
+     dimmed half-loaded slide. Never covers forever: 20s stuck guard. */
+  var spinToken = 0;
+  function spinner(on) {
+    if (!on) {
+      spinToken++;
+      frame.classList.remove('is-loading');
+      hideLoaderSoon(250);   // leave only after the visible slide has painted a beat
+      return;
+    }
+    var tok = ++spinToken;
+    frame.classList.add('is-loading');
+    showLoader();
+    setTimeout(function () {
+      if (tok === spinToken) { frame.classList.remove('is-loading'); hideLoader(); }
+    }, 20000);
+  }
+
+  /* ---------- toast ---------- */
+
+  var toastTimer = null;
+  function toast(msg, ms) {
+    elToast.textContent = msg;
+    elToast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { elToast.classList.remove('show'); }, ms || 2600);
+  }
+
+  /* ---------- loading screen ----------
+     The lotus is the ONLY loading surface and it can come back: it covers
+     the first paint and every cold slide jump, then leaves when the active
+     slide reports ready plus a short paint grace. Two guards keep a Google
+     outage from ever trapping the visitor: spinner()'s 20s per-wait guard
+     and this 30s backstop from first paint. */
+
+  var loaderGone = false;
+  var hideTimer = null;
+  var hintShown = false;
+
+  function showLoader() {
+    clearTimeout(hideTimer);
+    loader.hidden = false;
+    loader.classList.remove('is-done');
+    loaderGone = false;
+  }
+
+  function hideLoader() {
+    if (loaderGone) return;
+    loaderGone = true;
+    loader.classList.add('is-done');
+    setTimeout(function () { if (loaderGone) loader.hidden = true; }, 450);
+    if (CONFIG.showHint && !hintShown) {
+      hintShown = true;
+      toast('Scroll or pinch to zoom in & out', 4200);
+    }
+  }
+
+  function hideLoaderSoon(ms) {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(hideLoader, ms);
+  }
+
+  setTimeout(hideLoader, 30000);
+
+  /* ---------- pointer: pinch zoom + drag to pan ---------- */
+
+  var pts = new Map();
+  var drag = null;
+  var pinch = null;
+
+  hit.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (hit.setPointerCapture) { try { hit.setPointerCapture(e.pointerId); } catch (err) {} }
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pts.size === 1) {
+      drag = { x: e.clientX, y: e.clientY, tx: v.tx, ty: v.ty };
+      frame.classList.add('is-dragging');
+    } else if (pts.size === 2) {
+      var ab = Array.from(pts.values());
+      pinch = { d: Math.max(1, Math.hypot(ab[1].x - ab[0].x, ab[1].y - ab[0].y)),
+                s: v.s, tx: v.tx, ty: v.ty };
+      drag = null;
+    }
+  });
+
+  hit.addEventListener('pointermove', function (e) {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pts.size === 2 && pinch) {
+      var ab = Array.from(pts.values());
+      var d = Math.max(1, Math.hypot(ab[1].x - ab[0].x, ab[1].y - ab[0].y));
+      var r = frame.getBoundingClientRect();
+      var mx = (ab[0].x + ab[1].x) / 2 - r.left;
+      var my = (ab[0].y + ab[1].y) / 2 - r.top;
+
+      v.tx = pinch.tx;
+      v.ty = pinch.ty;
+      setZoom(pinch.s * (d / pinch.d), mx, my);
+      return;
+    }
+
+    if (drag && v.s > 1.001) {
+      v.tx = drag.tx + (e.clientX - drag.x);
+      v.ty = drag.ty + (e.clientY - drag.y);
+      paint();
+    }
+  });
+
+  function release(e) {
+    if (!pts.has(e.pointerId)) return;
+    pts.delete(e.pointerId);
+
+    if (pts.size === 0) {
+      drag = null;
+      frame.classList.remove('is-dragging');
+    }
+
+    if (pts.size < 2) pinch = null;
+
+    if (pts.size === 1) {
+      var p = Array.from(pts.values())[0];
+      drag = { x: p.x, y: p.y, tx: v.tx, ty: v.ty };
+      frame.classList.add('is-dragging');
+    }
+  }
+
+  hit.addEventListener('pointerup', release);
+  hit.addEventListener('pointercancel', release);
+
+  /* scroll wheel / trackpad */
+  hit.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    var r = frame.getBoundingClientRect();
+    var unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 100 : 1;
+    var factor = Math.exp(-e.deltaY * unit * 0.0018);
+    setZoom(v.s * factor, e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+
+  /* double click / double tap toggles zoom */
+  hit.addEventListener('dblclick', function (e) {
+    var r = frame.getBoundingClientRect();
+    if (v.s > 1.01) { v.s = 1; paint(); }
+    else setZoom(2.2, e.clientX - r.left, e.clientY - r.top);
+  });
+
+  /* ---------- navigation + zoom buttons ---------- */
+
+  btnPrev.addEventListener('click', function () { go(index - 1); });
+  btnNext.addEventListener('click', function () { go(index + 1); });
+
+  btnZin.addEventListener('click', function () { setZoom(v.s * 1.3, v.fw / 2, v.fh / 2); });
+  btnZout.addEventListener('click', function () { setZoom(v.s / 1.3, v.fw / 2, v.fh / 2); });
+  elPct.addEventListener('click', function () { v.s = 1; v.tx = 0; v.ty = 0; paint(); });
+
+  /* ---------- full screen, with a fallback that always works ---------- */
+
+  function nativeFsElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+
+  function fsActive() {
+    return !!nativeFsElement() || deck.classList.contains('is-faux');
+  }
+
+  function fauxFs(on) {
+    deck.classList.toggle('is-faux', on);
+    document.body.classList.toggle('fs-lock', on);
+    syncFsUi();
+    measure();
+    requestAnimationFrame(measure);
+    setTimeout(measure, 280);
+  }
+
+  function syncFsUi() {
+    var on = fsActive();
+    btnFs.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
+    btnFs.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+
+  function toggleFs() {
+    fsToken++;
+
+    var native = nativeFsElement();
+    if (native) {
+      var exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) exit.call(document);
+      return;
+    }
+    if (deck.classList.contains('is-faux')) {
+      fauxFs(false);
+      return;
+    }
+
+    // Fullscreen API unavailable (or blocked) -> fallback
+    var api = deck.requestFullscreen || deck.webkitRequestFullscreen;
+    if (!api || document.fullscreenEnabled === false || document.webkitFullscreenEnabled === false) {
+      fauxFs(true);
+      return;
+    }
+
+    var mine = fsToken;
+    var rejected = false;
+
+    try {
+      var result = api.call(deck);
+      if (result && typeof result.then === 'function') {
+        result.then(null, function () {
+          rejected = true;
+          if (mine === fsToken) fauxFs(true);
+        });
+      }
+    } catch (err) {
+      fauxFs(true);
+      return;
+    }
+
+    // some browsers neither resolve nor reject - verify it engaged
+    setTimeout(function () {
+      if (rejected || mine !== fsToken) return;
+      if (!nativeFsElement() && !deck.classList.contains('is-faux')) fauxFs(true);
+    }, 320);
+
+    syncFsUi();
+  }
+
+  btnFs.addEventListener('click', toggleFs);
+  btnFsExit.addEventListener('click', toggleFs);   // the floating exit
+
+  function onFsChange() {
+    if (nativeFsElement() && deck.classList.contains('is-faux')) {
+      deck.classList.remove('is-faux');
+      document.body.classList.remove('fs-lock');
+    }
+    syncFsUi();
+    measure();
+    requestAnimationFrame(measure);
+    setTimeout(measure, 280);
+  }
+  document.addEventListener('fullscreenchange', onFsChange);
+  document.addEventListener('webkitfullscreenchange', onFsChange);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && deck.classList.contains('is-faux')) fauxFs(false);
+  });
+
+  /* ---------- keyboard ---------- */
+
+  document.addEventListener('keydown', function (e) {
+    var t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+
+    switch (e.key) {
+      case 'ArrowRight': case 'PageDown':
+        e.preventDefault(); go(index + 1); break;
+      case 'ArrowLeft': case 'PageUp':
+        e.preventDefault(); go(index - 1); break;
+      case '+': case '=':
+        e.preventDefault(); setZoom(v.s * 1.3, v.fw / 2, v.fh / 2); break;
+      case '-': case '_':
+        e.preventDefault(); setZoom(v.s / 1.3, v.fw / 2, v.fh / 2); break;
+      case '0':
+        e.preventDefault(); v.s = 1; v.tx = 0; v.ty = 0; paint(); break;
+      case 'f': case 'F':
+        e.preventDefault(); toggleFs(); break;
+    }
+  });
+
+  /* ---------- view-only guards ---------- */
+
+  function guarded(target) {
+    return target instanceof Node && frame.contains(target);
+  }
+
+  ['contextmenu', 'dragstart', 'selectstart'].forEach(function (type) {
+    document.addEventListener(type, function (e) {
+      if (guarded(e.target)) e.preventDefault();
+    }, true);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    var combo = (e.ctrlKey || e.metaKey) && !e.altKey;
+    if (!combo) return;
+    var k = e.key.toLowerCase();
+    if (k === 's' || k === 'p') {
+      e.preventDefault();
+      toast('Downloading and printing are disabled', 2400);
+    }
+  }, true);
+
+  /* ---------- resize ---------- */
+
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () { measure(); }).observe(frame);
+  } else {
+    window.addEventListener('resize', measure);
+  }
+
+  /* ---------- boot ---------- */
+
+  elTot.textContent = '/ ' + CONFIG.total;
+  elCount.setAttribute('aria-label', 'Slide 1 of ' + CONFIG.total);
+  go(0);
+  measure();
+  window.addEventListener('load', measure);
+})();
+</script>
