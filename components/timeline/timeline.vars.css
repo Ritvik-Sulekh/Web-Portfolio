@@ -1,0 +1,11 @@
+/* components/timeline/timeline.vars.css — L3 */
+
+.timeline {
+  --tl-rule:      var(--color-border);
+  --tl-rule-w:    1px;
+  --tl-gap:       var(--space-7);
+  --tl-indent:    var(--space-6);
+  --tl-date-w:    9rem;
+}
+
+.timeline--compact { --tl-gap: var(--space-5); }

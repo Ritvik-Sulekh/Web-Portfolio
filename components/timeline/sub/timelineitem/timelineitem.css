@@ -1,0 +1,113 @@
+/* components/timeline/sub/timelineitem/timelineitem.css */
+
+.timelineitem {
+  position: relative;
+  padding-inline-start: var(--ti-pad-l);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ti-gap);
+}
+
+/* Rail + node, drawn with pseudo-elements — no extra DOM. */
+.timelineitem::before {
+  content: '';
+  position: absolute;
+  inset-block: .55em -100%;
+  inset-inline-start: 0;
+  border-inline-start: 1px solid var(--ti-rule);
+}
+.timeline > .timelineitem:last-child::before { inset-block-end: auto; height: 0; }
+
+.timelineitem::after {
+  content: '';
+  position: absolute;
+  inset-block-start: .5em;
+  inset-inline-start: calc(var(--ti-dot-size) / -2 + .5px);
+  width: var(--ti-dot-size);
+  height: var(--ti-dot-size);
+  border-radius: var(--radius-full);
+  background: var(--ti-dot);
+  box-shadow: 0 0 0 4px var(--color-bg);
+}
+
+.timelineitem__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.timelineitem__role { font-size: var(--ti-role-size); color: var(--ti-role-fg); }
+.timelineitem__org  { color: var(--ti-org-fg); }
+.timelineitem__date {
+  font-family: var(--ti-date-font);
+  font-size: var(--ti-date-size);
+  color: var(--ti-date-fg);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.timelineitem__body { color: var(--ti-body-fg); max-width: var(--measure); }
+.timelineitem__body ul { display: flex; flex-direction: column; gap: var(--space-1); }
+
+/* ─── Nested positions under a company ─── */
+.timelineitem__positions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-inline-start: var(--space-3);
+  border-inline-start: 2px solid var(--ti-rule);
+  margin-inline-start: var(--space-1);
+}
+
+/* Group label (e.g. "Library Committee") */
+.timelineitem__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.timelineitem__grouplabel {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  font-weight: var(--fw-semi);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--ti-org-fg);
+}
+
+/* Each position entry */
+.timelineitem__position {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-inline-start: var(--space-3);
+  border-inline-start: 1px solid var(--ti-rule);
+}
+.timelineitem__positionlabel {
+  font-size: var(--step-0);
+  font-weight: var(--fw-semi);
+  color: var(--ti-role-fg);
+  line-height: var(--lh-snug);
+}
+.timelineitem__positionpoints {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-inline-start: var(--space-3);
+}
+.timelineitem__positionpoints li {
+  font-size: var(--step--1);
+  color: var(--ti-body-fg);
+  line-height: var(--lh-body);
+}
+
+.timelineitem__tags {
+  display: flex; flex-wrap: wrap; gap: var(--space-2);
+  margin-block-start: var(--space-1);
+}
+
+.timelineitem__actions {
+  display: flex; flex-wrap: wrap; gap: var(--space-3);
+  margin-block-start: var(--space-1);
+}

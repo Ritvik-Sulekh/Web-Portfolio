@@ -1,0 +1,16 @@
+/* components/timeline/sub/timelineitem/timelineitem.vars.css — L3 */
+
+.timelineitem {
+  --ti-dot:        var(--color-accent);
+  --ti-dot-size:   9px;
+  --ti-rule:       var(--color-border);
+  --ti-role-size:  var(--step-1);
+  --ti-role-fg:    var(--color-text);
+  --ti-org-fg:     var(--color-accent);
+  --ti-date-fg:    var(--color-text-muted);
+  --ti-date-size:  var(--step--2);
+  --ti-date-font:  var(--font-mono);
+  --ti-body-fg:    var(--color-text-soft);
+  --ti-gap:        var(--space-2);
+  --ti-pad-l:      var(--space-6);
+}

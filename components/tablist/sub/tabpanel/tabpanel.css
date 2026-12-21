@@ -1,0 +1,11 @@
+/* components/tablist/sub/tabpanel/tabpanel.css */
+
+.tabpanel[hidden] { display: none; }
+
+.tabpanel:not([hidden]) {
+  animation: tabpanel-in var(--tp-dur) var(--ease-out) both;
+}
+
+@keyframes tabpanel-in {
+  from { opacity: 0; transform: translateY(var(--tp-shift)); }
+}

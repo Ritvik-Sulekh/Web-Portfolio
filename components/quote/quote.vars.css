@@ -1,0 +1,22 @@
+/* components/quote/quote.vars.css — L3 */
+
+.quote {
+  --q-bg:      var(--color-surface);
+  --q-fg:      var(--color-text);
+  --q-border:  var(--color-border);
+  --q-radius:  var(--radius-3);
+  --q-pad:     var(--space-6);
+  --q-gap:     var(--space-4);
+  --q-size:    var(--step-1);
+  --q-lh:      var(--lh-snug);
+  --q-mark:    transparent;
+  --q-mark-size: 3.5rem;
+}
+
+.quote--flat  { --q-bg: transparent; --q-border: transparent; --q-pad: 0; }
+.quote--pull  { --q-size: var(--step-2); --q-bg: transparent; --q-border: transparent; }
+
+/* Editorial pull-quote (blog posts): faint accent wash. The accent bar and
+   the italic live in quote.css — that file loads after every *.vars.css, so
+   a physical border override here would lose the cascade to `.quote`. */
+.quote--tint { --q-bg: var(--color-accent-soft); --q-border: transparent; --q-pad: var(--space-5) var(--space-6); }

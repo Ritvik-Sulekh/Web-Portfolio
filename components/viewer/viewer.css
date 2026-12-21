@@ -1,0 +1,156 @@
+/* components/viewer/viewer.css — the full-screen document viewer: a dim
+   backdrop and one framed panel in the blogproofs chrome (radius-4,
+   hairline, soft shadow), holding the lazy iframe. The markup ships only on
+   pages that render Viewer.html(); everywhere else these rules never match
+   an element and cost nothing.
+
+   The backdrop follows the searchbar overlay's own recipe (same dim + blur,
+   one z-level above the search at --z-dialog) rather than inventing a third
+   overlay treatment. */
+
+.viewer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog);
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+}
+
+.viewer[hidden] { display: none; }
+
+.viewer__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / .55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.viewer__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(60rem, 100%);
+  max-height: min(46rem, calc(100dvh - var(--space-8)));
+  background: var(--color-surface);
+  border: var(--border-1) solid var(--color-border);
+  border-radius: var(--radius-4);
+  box-shadow: var(--shadow-3);
+  overflow: hidden;
+}
+
+.viewer__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border-1) solid var(--color-border);
+}
+
+.viewer__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--step-0);
+  font-weight: var(--fw-semi);
+}
+
+.viewer__acts {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+}
+
+.viewer__slot {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  /* Clips the deck frame's extra 40px so a Slides player bar can never
+     enter view. The veil is anchored inside this box, well clear of the
+     edges, so the clip never touches it. */
+  overflow: hidden;
+}
+
+.viewer__frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 24rem;
+  border: 0;
+  background: var(--color-bg);
+}
+
+/* A Google Slides frame carries a 36px player bar along its bottom edge.
+   The frame runs 40px taller than the slot, so the bar parks 4px below the
+   clipped edge and never shows (the same trick slides.html's own clipper
+   uses). Set by viewer.js only for docs.google.com/presentation srcs. */
+.viewer__frame[data-deck] { height: calc(100% + 40px); }
+
+/* The veil over Google's "open in Drive" button (why it exists: viewer.html.js).
+   Google's control is a fixed 40x40 at 16px from the frame's right edge and
+   12px from its top, and does not scale with the frame, so a fixed px box with
+   a 2px margin covers it at every viewport. Opaque on purpose: it has to eat
+   the click as well as the icon, so the URL cannot be reached through it.
+   The colour is Drive's own backdrop because Drive renders dark in both of our
+   themes while the certificates behind it do not. */
+.viewer__veil {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  width: 44px;
+  height: 44px;
+  z-index: 1;
+  background: var(--drive-veil);
+}
+
+.viewer__veil[hidden] { display: none; }
+
+/* Pointer feedback for the class-less viewer triggers. The certification
+   chips are inline-styled <button data-view> elements with no class at all
+   (content/certifications.page.js), so .btn:hover never reached them: they
+   had no hover state whatsoever. They take the site's standard hover wash
+   now (--color-hover-*: light pink in light theme, pink in dark since the
+   highlight swap of 2026-12-20) plus the same 1px lift chips get. Matched
+   on the attribute rather than a class so future viewer triggers inherit
+   it; .btn triggers are excluded because they already hover on their own,
+   and disabled pending chips stay inert because they cannot fire. The three
+   colour declarations need !important: the chips carry their whole look in
+   an inline style attribute, and inline always beats a plain declaration —
+   the lift works without it, the wash silently did not (verified 2026-12-20). */
+button[data-view]:not(.btn):not([disabled]) {
+  transition: background-color var(--t-quick), color var(--t-quick),
+              border-color var(--t-quick), transform var(--t-quick);
+}
+
+button[data-view]:not(.btn):not([disabled]):hover {
+  background: var(--color-hover-bg) !important;
+  color: var(--color-hover-fg) !important;
+  border-color: var(--color-hover-border) !important;
+  transform: translateY(-1px);
+}
+
+/* Scroll lock while the dialog is up: the app shell's scroller is `main`
+   (body itself never scrolls), so that is what gets pinned — a class on
+   <html>, set by viewer.js. */
+html.viewer-locked main { overflow-y: hidden; }
+
+/* 390px and under (R16): the panel goes edge to edge, app-style, so the
+   document gets the whole screen instead of a framed sliver. */
+@media (max-width: 26rem) {
+  .viewer { padding: 0; }
+  .viewer__panel {
+    width: 100%;
+    max-height: 100dvh;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+/* A dialog floating over a printed page is noise. */
+@media print {
+  .viewer { display: none !important; }
+}

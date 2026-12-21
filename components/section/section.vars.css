@@ -1,0 +1,66 @@
+/* components/section/section.vars.css — L3 */
+
+.section {
+  --section-pad-y:   var(--space-8);
+  --section-bg:      transparent;
+  --section-fg:      var(--color-text);
+  --section-rule:    transparent;
+  --section-gap:     var(--space-6);
+  --section-width:   var(--container);
+}
+
+/* Used only by the last-child rule in section.css: a surface section that
+   lands directly on the footer needs a stronger line than --section-rule,
+   because footer's own background is the exact same --color-surface token
+   (footer.vars.css) and the plain 1px --section-rule/--ft-border would be
+   nearly invisible between two identical fills. */
+.section--surface { --section-bg: var(--color-surface); --section-rule-strong: var(--color-border-strong); }
+
+/* Card format — one system for every card section (education, POR, the index
+   PPT card): the head steps down one size, the lead demotes to a small meta
+   line, and the content rhythm tightens. Industry-standard CV card anatomy;
+   the green/pink tinted cards inherit because they stack onto --surface. */
+.section--surface .sectionhead {
+  --sh-title-size: var(--step-2);
+  --sh-lead-size:  var(--step--1);
+}
+.section--surface { --section-gap: var(--space-5); }
+
+/* The GREEN card: a translucent wash of the accent so the page background
+   shows through. --color-accent is green in light mode and neon green in
+   dark, so one declaration themes both — the recipe the home hero card
+   wears. Must sit after .section--surface (same specificity) so it wins the
+   background. Mixed here rather than through an L2 role, so it carries its
+   own @supports fallback at the foot of this file. */
+.section--green {
+  --section-bg: color-mix(in oklab, var(--color-accent) 12%, transparent);
+}
+
+/* The PINK card, kept ready for future sections. A transparent wash of the
+   highlight hue — PINK in light mode, NEON GREEN in dark — the recipe the
+   home hero wore before it went green. Stack onto .section--surface for the
+   card chrome (variant: 'surface tint'). Mixed here rather than through an
+   L2 role, so it carries its own @supports fallback at the foot of this
+   file. */
+.section--tint {
+  --section-bg: color-mix(in oklab, var(--color-highlight) 14%, transparent);
+}
+.section--ruled   { --section-rule: var(--color-border); }
+.section--tight   { --section-pad-y: var(--space-6); --section-gap: var(--space-5); }
+.section--narrow  { --section-width: var(--container-narrow); }
+.section--flush   { --section-pad-y: 0; }
+
+/* Home page: the Portfolio section sits below the hero and both must fit
+   within one viewport without scrolling. Tighter padding than the default. */
+main > .section--surface:has(.btn) {
+  --section-pad-y: var(--space-4);
+  --section-gap: var(--space-3);
+}
+
+/* Same browser-support story as light-dark() in tokens.css: a browser that
+   cannot parse color-mix() would drop the whole --section-bg declaration
+   and the tinted cards would go transparent. Solid stand-in instead. */
+@supports not (color: color-mix(in oklab, red, blue)) {
+  .section--tint  { --section-bg: var(--color-surface-alt); }
+  .section--green { --section-bg: var(--color-surface-alt); }
+}

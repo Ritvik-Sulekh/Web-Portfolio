@@ -1,0 +1,17 @@
+/* components/tenure/tenure.vars.css — L3 */
+
+.tenure {
+  --tn-gap:        var(--space-1);
+  --tn-pad:        var(--space-4) var(--space-5);
+  --tn-radius:     var(--radius-3);
+  --tn-bg:         var(--color-accent-muted);
+  --tn-border:     var(--color-accent-soft);
+  --tn-label-size: var(--step--2);
+  --tn-label-fg:   var(--color-text-muted);
+  --tn-value-size: var(--step-2);
+  --tn-value-fg:   var(--color-accent);
+  --tn-note-size:  var(--step--1);
+  --tn-note-fg:    var(--color-text-soft);
+  /* tabular-nums keeps the value from jittering as it counts up. */
+  --tn-num:        tabular-nums;
+}

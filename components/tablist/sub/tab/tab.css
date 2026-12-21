@@ -1,0 +1,32 @@
+/* components/tablist/sub/tab/tab.css */
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--tab-pad-y) var(--tab-pad-x);
+  background: var(--tab-bg);
+  color: var(--tab-fg);
+  border: 0;
+  border-radius: var(--tab-radius);
+  font-size: var(--tab-font);
+  font-weight: var(--tab-weight);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--tab-dur) var(--ease-out),
+              color var(--tab-dur) var(--ease-out);
+}
+
+.tab:hover { background: var(--tab-bg-hover); color: var(--tab-fg-hover); }
+
+.tab[aria-selected="true"] {
+  background: var(--tab-bg-active);
+  color: var(--tab-fg-active);
+}
+
+.tab__count {
+  font-size: var(--step--2);
+  color: var(--tab-count-fg);
+  font-variant-numeric: tabular-nums;
+}
+.tab[aria-selected="true"] .tab__count { color: currentColor; opacity: .75; }

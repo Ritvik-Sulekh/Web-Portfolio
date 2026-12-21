@@ -1,0 +1,26 @@
+/* components/panel/panel.vars.css — L3 */
+
+.panel {
+  --panel-width: 16rem;
+  --panel-toggle-w: 1.75rem;
+  --panel-bg: var(--color-surface);
+  --panel-border: var(--color-border);
+  --panel-text: var(--color-text-soft);
+  --panel-text-active: var(--color-accent);
+  --panel-text-hover: var(--color-hover-fg);
+  --panel-hover-bg: var(--color-hover-bg);
+  --panel-toggle-bg: var(--color-surface);
+  --panel-toggle-border: var(--color-border);
+  --panel-toggle-icon: var(--color-text-muted);
+  --panel-radius: var(--radius-2);
+  --panel-pad: var(--space-3);
+  --panel-gap: var(--space-1);
+  --panel-font-size: var(--step--1);
+  --panel-z: 50;
+  --nav-h: 4rem;
+  --ft-h: 3rem;
+}
+
+@supports not (color: color-mix(in oklab, red, blue)) {
+  .panel { --panel-bg: var(--color-surface); }
+}

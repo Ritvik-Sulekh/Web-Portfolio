@@ -1,0 +1,13 @@
+/* components/quote/sub/quoteattrib/quoteattrib.vars.css — L3.
+   Avatar is generated initials: 0 bytes instead of a headshot request. */
+
+.quoteattrib {
+  --qa-gap:        var(--space-3);
+  --qa-avatar:     2.5rem;
+  --qa-avatar-bg:  var(--color-accent-soft);
+  --qa-avatar-fg:  var(--color-accent);
+  --qa-name-fg:    var(--color-text);
+  --qa-name-size:  var(--step-0);
+  --qa-role-fg:    var(--color-text-muted);
+  --qa-role-size:  var(--step--1);
+}

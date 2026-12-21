@@ -1,0 +1,43 @@
+/* components/quote/quote.css */
+
+.quote {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--q-gap);
+  margin: 0;
+  padding: var(--q-pad);
+  background: var(--q-bg);
+  color: var(--q-fg);
+  border: var(--border-1) solid var(--q-border);
+  border-radius: var(--q-radius);
+  break-inside: avoid;
+}
+
+/* Decorative mark, drawn as a glyph — no image, no icon font. */
+.quote::before {
+  content: '\201C';
+  position: absolute;
+  inset-block-start: calc(var(--q-pad) * .1);
+  inset-inline-start: calc(var(--q-pad) * .55);
+  font-family: var(--font-display);
+  font-size: var(--q-mark-size);
+  line-height: 1;
+  color: var(--q-mark);
+  pointer-events: none;
+  user-select: none;
+}
+
+.quote__body {
+  position: relative;
+  font-size: var(--q-size);
+  line-height: var(--q-lh);
+  text-wrap: pretty;
+}
+
+/* The tint variant's accent bar sits on the inline-start edge over the wash
+   (vars file sets the wash; the bar has to be declared here to win the
+   cascade against `.quote`'s border shorthand), and the line reads italic —
+   it is a pull-quote, not body copy. */
+.quote--tint { border-inline-start: 3px solid var(--color-accent); }
+.quote--tint .quote__body { font-style: italic; }

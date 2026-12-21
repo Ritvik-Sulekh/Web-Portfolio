@@ -1,0 +1,17 @@
+/* components/tablist/sub/tab/tab.vars.css — L3 */
+
+.tab {
+  --tab-fg:         var(--color-text-muted);
+  --tab-fg-active:  var(--color-on-accent);
+  --tab-bg:         transparent;
+  --tab-bg-hover:   var(--color-hover-bg);
+  --tab-fg-hover:   var(--color-hover-fg);
+  --tab-bg-active:  var(--color-accent);
+  --tab-pad-y:      var(--space-2);
+  --tab-pad-x:      var(--space-4);
+  --tab-radius:     var(--radius-full);
+  --tab-font:       var(--step--1);
+  --tab-weight:     var(--fw-medium);
+  --tab-dur:        var(--dur-fast);
+  --tab-count-fg:   var(--color-text-muted);
+}

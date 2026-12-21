@@ -1,0 +1,27 @@
+/* components/quote/sub/quoteattrib/quoteattrib.css */
+
+.quoteattrib {
+  display: flex;
+  align-items: center;
+  gap: var(--qa-gap);
+  margin-block-start: auto;
+}
+
+.quoteattrib__avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--qa-avatar);
+  height: var(--qa-avatar);
+  border-radius: var(--radius-full);
+  background: var(--qa-avatar-bg);
+  color: var(--qa-avatar-fg);
+  font-size: var(--step--1);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-tight);
+  user-select: none;
+}
+
+.quoteattrib__text { display: flex; flex-direction: column; line-height: 1.35; }
+.quoteattrib__name { font-size: var(--qa-name-size); font-weight: var(--fw-semi); color: var(--qa-name-fg); }
+.quoteattrib__role { font-size: var(--qa-role-size); color: var(--qa-role-fg); }

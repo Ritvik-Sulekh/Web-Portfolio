@@ -1,0 +1,79 @@
+/* components/snow-day/snow-day.css
+   The sledding strip inside the index Portfolio card (point-6 port of
+   ~/Documents/animation/snow-day.html). One shared clip: every field is
+   absolute inside the single strip; all four runners share one 16s slide
+   with fixed phase offsets, so spacing stays constant and they never
+   overlap. No colour literals (R2) — the sled's shadow rides a
+   neutral-900 mix, same as every other shadow on the site. Fluid only:
+   no breakpoints (R16); the runner widths are clamp() so the parade
+   scales with the card. */
+
+.snowscene {
+  position: relative;
+  display: block;
+  width: 100%;
+  /* The height lever: the strip sets the deck's height, so it is capped
+     at 440px in a 16/2.4 box (66px tall, was 105px at 16/3) — that is
+     what lets the hero grow to fill the frame instead. Runners scale
+     with the strip's width and sit on its bottom edge, so the shorter
+     box never clips them (they cover ~37% of its height at any width). */
+  max-width: 400px;
+  margin-inline: auto;
+  aspect-ratio: 16 / 2.4;
+  overflow: hidden;
+}
+
+/* One shared line: every unit is clipped to this single strip. */
+.snowscene .field {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+}
+
+/* Phones: the runner widths hit their px minimums there, so the box needs
+   the full 16/3 height to hold them; 16/2.4 is for the desktop strip. */
+@media (max-width: 40rem) {
+  .snowscene { aspect-ratio: 16 / 3; }
+}
+
+.snowscene .runner {
+  position: absolute;
+  left: -22%;
+  bottom: 6%;
+  display: block;
+  transform-origin: 50% 100%;
+  transform: scale(var(--s, 1));
+  animation: snowSlide 16s linear infinite;
+}
+@keyframes snowSlide {
+  from { left: -22%; }
+  to   { left: 105%; }
+}
+
+/* The characters are drawn facing left; the strip moves them left to
+  right, so each sled is mirrored to face its own direction of travel. */
+.snowscene .field svg { transform: scaleX(-1); }
+
+.snowscene .sled {
+  display: block;
+  animation: snowBob 1.5s ease-in-out infinite alternate;
+  filter: drop-shadow(0 6px 6px color-mix(in srgb, var(--neutral-900) 20%, transparent));
+}
+@keyframes snowBob {
+  from { transform: translateY(0) rotate(-1.4deg); }
+  to   { transform: translateY(-4px) rotate(1.4deg); }
+}
+.snowscene .sled svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Same 16s duration + fixed phase offsets = constant spacing, never
+   overlapping (the prototype's own design). Widths clamp against the
+   card's width, so the parade shrinks cleanly on a phone. */
+.snowscene .f1 .runner { width: clamp(40px, 15%, 154px); --s: .9;  animation-delay: 0s; }
+.snowscene .f2 .runner { width: clamp(34px, 9%, 92px);  --s: .9;  animation-delay: -3s; }
+.snowscene .f3 .runner { width: clamp(36px, 9%, 92px);  --s: .95; animation-delay: -6s; }
+.snowscene .f4 .runner { width: clamp(34px, 9.5%, 97px); --s: 1;  animation-delay: -9s; }

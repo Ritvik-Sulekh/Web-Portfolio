@@ -1,0 +1,20 @@
+/* components/tooltip/tooltip.vars.css — L3
+   White box, green text, in BOTH themes (D95). That is a fixed treatment rather
+   than a semantic role, so it reaches L1 directly instead of routing through an
+   L2 role that dark mode would flip — the same reasoning as the flag (D87).
+
+   `--green-700` specifically, not `--color-hover-fg`: that role resolves to the
+   pale `--green-300` in dark mode, which on a white box is close to unreadable.
+   A box that does not change with the theme needs text that does not either. */
+
+.tooltip {
+  --tip-bg:      var(--neutral-0);
+  --tip-fg:      var(--green-700);
+  --tip-border:  var(--neutral-200);
+  --tip-size:    var(--step--2);
+  --tip-pad:     var(--space-1) var(--space-2);
+  --tip-radius:  var(--radius-1);
+  --tip-gap:     var(--space-2);
+  --tip-shadow:  0 2px 8px rgb(0 0 0 / 0.14);
+  --tip-dur:     var(--dur-fast);
+}

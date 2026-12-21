@@ -1,0 +1,8 @@
+/* components/tablist/tablist.vars.css — L3 */
+
+.tablist {
+  --tabs-gap:      var(--space-1);
+  --tabs-rule:     var(--color-border);
+  --tabs-pad-b:    var(--space-3);
+  --tabs-panel-mt: var(--space-6);
+}

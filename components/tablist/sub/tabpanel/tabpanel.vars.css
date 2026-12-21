@@ -1,0 +1,6 @@
+/* components/tablist/sub/tabpanel/tabpanel.vars.css — L3 */
+
+.tabpanel {
+  --tp-dur:   var(--dur-base);
+  --tp-shift: 6px;
+}

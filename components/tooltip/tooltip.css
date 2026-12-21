@@ -1,0 +1,49 @@
+/* components/tooltip/tooltip.css */
+
+.tooltip__host { position: relative; }
+
+.tooltip {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: calc(100% + var(--tip-gap));
+  z-index: 3;
+
+  padding: var(--tip-pad);
+  background: var(--tip-bg);
+  color: var(--tip-fg);
+  border: 1px solid var(--tip-border);
+  border-radius: var(--tip-radius);
+  box-shadow: var(--tip-shadow);
+  font-size: var(--tip-size);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+
+  /* Never intercepts the pointer: a tooltip that sits under the cursor's path
+     can swallow a click meant for whatever is beneath it. */
+  pointer-events: none;
+
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-2px);
+  transition: opacity var(--tip-dur) var(--ease-out),
+              transform var(--tip-dur) var(--ease-out),
+              visibility var(--tip-dur);
+}
+
+/* Right-edge hosts, so the label cannot hang off the viewport. */
+.tooltip--end {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+
+.tooltip__host:hover > .tooltip,
+.tooltip__host:focus-visible > .tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tooltip { transition: none; }
+}

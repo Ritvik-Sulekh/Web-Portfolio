@@ -1,0 +1,11 @@
+/* components/tablist/tablist.css */
+
+.tablist__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tabs-gap);
+  padding-block-end: var(--tabs-pad-b);
+  border-block-end: var(--border-1) solid var(--tabs-rule);
+}
+
+.tablist__panels { margin-block-start: var(--tabs-panel-mt); }

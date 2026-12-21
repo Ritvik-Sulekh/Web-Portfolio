@@ -1,0 +1,40 @@
+/* components/section/sub/sectionhead/sectionhead.css */
+
+.sectionhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.sectionhead__text {
+  display: flex;
+  flex-direction: column;
+  align-items: var(--sh-align);
+  text-align: var(--sh-text-align);
+  gap: var(--sh-gap);
+  max-width: var(--sh-measure);
+}
+
+.sectionhead__title {
+  font-size: var(--sh-title-size);
+  color: var(--sh-title-fg);
+}
+
+.sectionhead__lead {
+  font-size: var(--sh-lead-size);
+  line-height: var(--lh-snug);
+  color: var(--sh-lead-fg);
+}
+
+/* The action slot: button(s) right of the text block — the section-head
+   "Copy email address" and the CTA band's pair. Centered against the text,
+   which is where the prototype's buttons sit against a two-line block. */
+.sectionhead__action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  align-self: center;
+}

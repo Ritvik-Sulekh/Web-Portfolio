@@ -1,0 +1,41 @@
+/* components/tenure/tenure.css
+   A compact "total experience" stat that sits above a timeline. Lays out as a
+   label over the value (with an optional note beside/below), on a soft accent
+   wash so it reads as a callout distinct from the section around it. */
+
+.tenure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tn-gap);
+  padding: var(--tn-pad);
+  background: var(--tn-bg);
+  border: 1px solid var(--tn-border);
+  border-radius: var(--tn-radius);
+  margin-block-end: var(--space-5);
+}
+
+.tenure__label {
+  font-size: var(--tn-label-size);
+  font-weight: var(--fw-semi);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--tn-label-fg);
+}
+
+.tenure__value {
+  font-size: var(--tn-value-size);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  color: var(--tn-value-fg);
+  font-variant-numeric: var(--tn-num);
+}
+
+.tenure__note {
+  font-size: var(--tn-note-size);
+  color: var(--tn-note-fg);
+}
+
+/* On a phone the stat shouldn't push the timeline far down the page. */
+@media (max-width: 40rem) {
+  .tenure { padding: var(--space-3) var(--space-4); }
+}
