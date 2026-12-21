@@ -1,0 +1,50 @@
+/* components/card/card.vars.css — L3 */
+
+.card {
+  --card-bg:         var(--color-surface);
+  --card-fg:         var(--color-text);
+  --card-muted:      var(--color-text-muted);
+  /* -strong, not the plain border role: the surface tint (a pale wash, not
+     white) and the page background sit close enough in lightness that the
+     regular border all but disappeared between adjacent cards — a full grid
+     of them read as one continuous block rather than separate rows. A real
+     shadow on top of the stronger border is what actually separates them. */
+  --card-border:     var(--color-border-strong);
+  --card-border-hov: var(--color-hover-border);
+  --card-radius:     var(--radius-3);
+  --card-pad:        var(--space-5);
+  --card-gap:        var(--space-3);
+  --card-shadow:     var(--shadow-1);
+  --card-shadow-hov: var(--shadow-2);
+  --card-lift:       0px;
+  --card-title:      var(--step-1);
+  --card-header-hover-bg: var(--color-hover-bg);
+  --card-dur:        var(--dur-base);
+}
+
+.card--flat  { --card-bg: transparent; --card-shadow-hov: none; --card-lift: 0px; }
+.card--stat  { --card-pad: var(--space-6); --card-title: var(--step-4); --card-lift: 0px;
+               --card-shadow-hov: none; }
+.card--quiet { --card-bg: transparent; --card-border: transparent;
+               --card-border-hov: var(--color-border); --card-shadow-hov: none; }
+.card--compact { --card-pad: var(--space-4); --card-gap: var(--space-2);
+                 --card-title: var(--step-0); --card-max-w: 32rem; }
+
+/* Row variant (Batch 3b zebra). */
+.card--row {
+  /* The zebra tint in BOTH themes: pink-300 directly, the same primitive
+     tokens.css already uses for the avatar chip, blended into the page
+     background (soft pink over warm-50, dusty rose over warm-900). Rides
+     the primitive rather than --color-highlight, so the zebra never tracks
+     a role's mapping. */
+  --card-row-tint:   color-mix(in oklab, var(--pink-300) 12%, var(--color-bg));
+  /* Hover: neutral gray, no pink and no green, and it reads the same over
+     the white rows and the tinted ones (translucent, so the zebra stays
+     visible underneath instead of being replaced). */
+  --card-row-hover:  color-mix(in oklab, var(--color-text) 6%, transparent);
+  /* The default header wash is --color-hover-bg (pink 14% light / green
+     14% dark) and would put the colour back on hover through the toggle.
+     The card-level wash below covers the whole row uniformly, so the
+     header contributes nothing itself. */
+  --card-header-hover-bg: transparent;
+}

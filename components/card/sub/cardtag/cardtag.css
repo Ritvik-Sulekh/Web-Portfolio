@@ -1,0 +1,33 @@
+/* components/card/sub/cardtag/cardtag.css */
+
+.cardtag {
+  display: inline-block;
+  padding: var(--ct-pad-y) var(--ct-pad-x);
+  background: var(--ct-bg);
+  color: var(--ct-fg);
+  border: var(--border-1) solid var(--ct-border);
+  border-radius: var(--ct-radius);
+  font-family: var(--ct-family);
+  font-size: var(--ct-font);
+  font-weight: var(--ct-weight);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* Chips are decorative (never clickable), so hover is pure feedback, not a
+   dependency: tint + accent border + a 1px kick tells the eye which chip it
+   is on without promising a click. */
+.cardtag--chip {
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    border-color     var(--dur-base) var(--ease-out),
+    color            var(--dur-base) var(--ease-out),
+    transform        var(--dur-base) var(--ease-out);
+}
+
+.cardtag--chip:hover {
+  background: color-mix(in oklab, var(--color-accent) 12%, var(--color-surface));
+  border-color: var(--color-accent);
+  color: var(--color-text);
+  transform: translateY(-1px);
+}

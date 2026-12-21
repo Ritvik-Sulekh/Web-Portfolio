@@ -1,0 +1,20 @@
+/* components/blogimage/blogimage.css
+   The box holds its shape before the image arrives, so the post text below it
+   never shifts. If Drive fails to serve the file the frame stays empty rather
+   than collapsing the layout. */
+
+.blogimage {
+  margin: 0;
+  border-radius: var(--bi-radius);
+  border: 1px solid var(--bi-border);
+  background: var(--bi-bg);
+  overflow: hidden;
+}
+
+.blogimage__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--bi-ratio);
+  object-fit: cover;
+}

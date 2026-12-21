@@ -1,0 +1,8 @@
+/* components/blogimage/blogimage.vars.css — L3 */
+
+.blogimage {
+  --bi-ratio:   16 / 6;
+  --bi-radius:  var(--radius-2);
+  --bi-bg:      var(--color-surface);
+  --bi-border:  var(--color-border);
+}

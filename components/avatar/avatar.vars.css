@@ -1,0 +1,14 @@
+/* components/avatar/avatar.vars.css — L3 */
+
+.avatar {
+  --av-size:        7rem;
+  --av-ring:        var(--color-border);
+  --av-ring-w:      1px;
+  --av-fallback-bg: var(--color-surface);
+  --av-fallback-fg: var(--color-text-soft);
+  --av-fallback-size: var(--step-3);
+}
+
+@media (max-width: 40rem) {
+  .avatar { --av-size: 5.5rem; }
+}

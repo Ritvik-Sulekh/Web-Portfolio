@@ -1,0 +1,72 @@
+/* components/bizcard/bizcard.css — structure only. */
+
+.bizcard {
+  width: 100%;
+  max-width: var(--bc-w);
+  margin-inline: auto;
+  background: var(--bc-bg);
+  border: var(--border-1) solid var(--bc-border);
+  border-radius: var(--bc-radius);
+  box-shadow: var(--bc-shadow);
+  overflow: hidden;
+}
+
+.bizcard__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+}
+
+.bizcard__top { text-align: end; }
+.bizcard__name { margin: 0; font-weight: var(--fw-semi); color: var(--bc-name-fg); }
+.bizcard__role { margin: var(--space-1) 0 0; font-size: var(--step--1); color: var(--bc-role-fg); }
+
+.bizcard__center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+/* Reserves the mark's footprint even while empty, so dropping a real image
+   file in later (logoSrc) needs no layout change — sized modestly rather
+   than large, so an EMPTY slot doesn't read as a big gap in the card. */
+.bizcard__logo { width: 6rem; height: 6rem; align-self: center; }
+.bizcard__logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.bizcard__brand {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-tight);
+  color: var(--bc-brand-fg);
+}
+
+/* Bleeds to the card's own edges, not the inner padding's — same trick as a
+   print business card's ink-to-edge banner. */
+.bizcard__tagline {
+  margin-inline: calc(-1 * var(--space-5));
+  padding: var(--space-2) var(--space-5);
+  background: var(--bad-500);
+  color: var(--neutral-0);
+  font-size: var(--step--1);
+  font-weight: var(--fw-medium);
+  text-align: center;
+}
+
+.bizcard__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-4);
+  padding-top: var(--space-3);
+  border-top: var(--border-1) solid var(--bc-rule);
+  font-size: var(--step--1);
+  color: var(--bc-name-fg);
+  text-align: center;
+}
+.bizcard__bottom p { margin: 0; }
+.bizcard__location { flex-basis: 100%; text-align: center; }
+.bizcard__bottom a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.bizcard__bottom a:hover { color: var(--bc-link-hov); }

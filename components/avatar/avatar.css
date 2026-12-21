@@ -1,0 +1,30 @@
+/* components/avatar/avatar.css */
+
+.avatar {
+  flex: none;
+  width: var(--av-size);
+  height: var(--av-size);
+  border-radius: 50%;
+  box-shadow: 0 0 0 var(--av-ring-w) var(--av-ring);
+}
+
+/* object-fit so a non-square photo is cropped to the circle rather than
+   squashed into it. object-position favours the top, because a headshot
+   centred on the bounding box usually cuts the forehead. */
+.avatar--photo {
+  display: block;
+  object-fit: cover;
+  object-position: 75% 30%;
+}
+
+.avatar--initials {
+  display: grid;
+  place-items: center;
+  background: var(--av-fallback-bg);
+  color: var(--av-fallback-fg);
+  font-size: var(--av-fallback-size);
+  font-weight: 600;
+  letter-spacing: var(--tracking-wide);
+  /* The tracking pushes the pair off-centre; pull back by half of it. */
+  text-indent: var(--tracking-wide);
+}

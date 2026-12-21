@@ -1,0 +1,28 @@
+/* components/card/sub/cardtag/cardtag.vars.css — L3 */
+
+.cardtag {
+  --ct-bg:     var(--color-surface-alt);
+  --ct-fg:     var(--color-text-muted);
+  --ct-border: transparent;
+  --ct-pad-y:  .2em;
+  --ct-pad-x:  .6em;
+  --ct-radius: var(--radius-full);
+  --ct-font:   var(--step--2);
+  --ct-family: var(--font-mono);
+  --ct-weight: var(--fw-medium);
+}
+
+.cardtag--outline { --ct-bg: transparent; --ct-border: var(--color-border); }
+
+/* Skills-page chip: the bigger bordered sans pill (was an inline style blob),
+   kept pixel-identical so only its behaviour changes. */
+.cardtag--chip {
+  --ct-fg:     var(--color-text-soft);
+  --ct-border: var(--color-border);
+  --ct-radius: var(--radius-2);
+  --ct-family: var(--font-body);
+  --ct-font:   .85rem;
+  --ct-weight: var(--fw-medium);
+  --ct-pad-y:  .4rem;
+  --ct-pad-x:  .9rem;
+}

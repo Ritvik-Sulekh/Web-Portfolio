@@ -1,0 +1,471 @@
+/* components/card/card.css — structure only.
+   Container query makes the card responsive to its slot, not the viewport,
+   so the same card works in a 1-, 2-, or 3-column grid with no breakpoints. */
+
+.card {
+  container-type: inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--card-bg);
+  color: var(--card-fg);
+  border: var(--border-1) solid var(--card-border);
+  border-radius: var(--radius-4);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+
+  transition:
+    border-color var(--card-dur) var(--ease-out),
+    box-shadow   var(--card-dur) var(--ease-out),
+    transform    var(--card-dur) var(--ease-out);
+}
+
+.card:hover {
+  box-shadow: var(--shadow-2);
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  /* The reference-style full-card wash: a corner-to-corner green tint rather
+     than the old accent-soft (which is only 12% alpha and read as nothing).
+     Alpha lives in the stops, so opacity can stay at 1. */
+  background: linear-gradient(155deg,
+    color-mix(in oklab, var(--color-accent) 4%, transparent) 0%,
+    color-mix(in oklab, var(--color-accent) 13%, transparent) 100%);
+  opacity: 0;
+  transition: opacity var(--card-dur) var(--ease-out);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.card:hover::before { opacity: 1; }
+
+/* Soft glow blob, top-right, clipped by the card's overflow — the little
+   circle the reference cards show inside their hover tint. */
+.card::after {
+  content: '';
+  position: absolute;
+  top: -4.5rem;
+  inset-inline-end: -4.5rem;
+  inline-size: 11rem;
+  block-size: 11rem;
+  border-radius: var(--radius-full);
+  background: radial-gradient(circle,
+    color-mix(in oklab, var(--color-accent) 12%, transparent) 0%,
+    transparent 70%);
+  opacity: 0;
+  transition: opacity var(--card-dur) var(--ease-out);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.card:hover::after { opacity: 1; }
+.card > * { position: relative; z-index: 1; }
+
+/* Icon tile: its own line above the title (block-level flex box, like the
+   eyebrow label it sits with), tinted icon, and a small scale kick on card
+   hover so the tile joins the interaction instead of sitting still. */
+.card__icon {
+  display: flex;
+  /* Flex needs BOTH axes spelled out: place-items only sets justify-items,
+     which is grid-only, so the glyph sat flush left of the tile. */
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.4rem;
+  block-size: 2.4rem;
+  margin-block-end: var(--space-3);
+  border-radius: var(--radius-2);
+  background: var(--color-surface-alt);
+  color: var(--color-accent);
+  border: var(--border-1) solid var(--color-border);
+  transition:
+    transform var(--card-dur) var(--ease-out),
+    background-color var(--card-dur) var(--ease-out);
+}
+
+.card:hover .card__icon,
+.card:has(.card__toggle:hover) .card__icon {
+  transform: scale(1.06);
+  background: color-mix(in oklab, var(--color-accent) 14%, var(--color-surface));
+}
+
+/* Short accent underline under every card title — the Features-card bar.
+   Stat tiles have no .card__titletext, so big numbers stay bar-free. */
+.card__titletext {
+  display: block;
+}
+
+.card__titletext::after {
+  content: '';
+  display: block;
+  inline-size: 2.5rem;
+  block-size: 3px;
+  margin-block-start: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  opacity: .85;
+}
+
+.card__toggle { position: relative; overflow: hidden; }
+.card__toggle::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, var(--color-accent-muted) 50%, transparent 100%);
+  transform: translateX(-100%);
+  transition: transform var(--dur-slow) var(--ease-out);
+  pointer-events: none;
+}
+.card__toggle:hover::after { transform: translateX(100%); }
+
+.card__title { position: relative; }
+
+.card:has(.card__toggle:hover),
+.card:has(.card__toggle:focus-visible) {
+  border-color: var(--card-border-hov);
+  box-shadow: var(--card-shadow-hov);
+  transform: translateY(-2px);
+}
+
+.card--accordion { padding: 0; }
+
+/* Flat variant: always expanded, modern card design */
+.card--flat {
+  padding: 0;
+  background: var(--color-surface);
+  border: var(--border-1) solid var(--card-border);
+  border-radius: var(--radius-4);
+  box-shadow: var(--shadow-1);
+  transition: box-shadow var(--card-dur) var(--ease-out),
+              transform var(--card-dur) var(--ease-out),
+              border-color var(--card-dur) var(--ease-out);
+}
+
+.card--flat:hover {
+  box-shadow: var(--shadow-2);
+  transform: translateY(-3px);
+  border-color: var(--color-accent);
+}
+
+.card--flat .card__header {
+  padding: var(--space-5);
+  padding-block-end: var(--space-3);
+}
+
+.card--flat .card__title {
+  margin: 0;
+  font-size: var(--step-1);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text);
+}
+
+/* Fact tile (blog role grid): the title carries the accent like a stat
+   heading while the description stays body text. */
+.card--fact .card__titletext { color: var(--color-accent); }
+
+.card--flat .card__label {
+  display: block;
+  margin-block-end: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  font-weight: var(--fw-semi);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.card--flat .card__bodyinner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 0 var(--space-5) var(--space-5);
+}
+
+.card--flat .card__desc {
+  color: var(--card-muted);
+  font-size: var(--step--1);
+  line-height: var(--lh-snug);
+  margin: 0;
+}
+
+.card--flat .card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--step--1);
+  color: var(--card-muted);
+}
+
+.card--flat .card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block-start: var(--space-2);
+}
+
+/* The stat tile (Card.stat()) is two bare <p> elements straight inside
+   `.card`, not the `.card__toggle` + `.card__bodyinner` pair the accordion
+   variant uses — so neither of those elements' padding/gap ever applied to
+   it, and `--card-stat`'s own --card-pad token (card.vars.css) went unused:
+   the number and caption rendered flush against the card's border with no
+   inset on any side. Give the variant its own padding and inter-line gap
+   directly, using the same tokens the accordion cards already use. */
+.card--stat { padding: var(--card-pad); gap: var(--card-gap); }
+
+/* Compact variant: constrain card width so it doesn't stretch full-width
+   in the grid — matches the shorter, more proportional card look. */
+.card--compact { max-width: var(--card-max-w, 32rem); }
+
+/* Accordion titles are real headings (h2-h4), which already get bold from
+   base.css — but the stat tile's big number is a plain <p> (it's a value,
+   not a heading), so without this it rendered at regular weight, thin and
+   weak at --step-4 size. Tight tracking matches every other big bold number
+   on the site (the hero title, the business card brand). */
+.card__title {
+  margin: 0;
+  font-size: var(--card-title);
+  line-height: var(--lh-snug);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-tight);
+}
+.card__label { display: block; font-size: var(--step--2); }
+
+/* `display: flex` (rather than the UA default `list-item`) is what drops the
+   native disclosure triangle: only a list-item box gets a ::marker. The
+   `-webkit-details-marker` line is the pre-::marker Safari equivalent. */
+.card__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--card-pad);
+  cursor: pointer;
+  transition: background-color var(--card-dur) var(--ease-out);
+}
+.card__toggle::-webkit-details-marker { display: none; }
+
+.card__toggle:hover { background: var(--card-header-hover-bg); }
+.card__toggle:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+
+
+
+.card__bodyinner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+  padding: 0 var(--card-pad) var(--card-pad);
+}
+
+.card__desc { color: var(--card-muted); font-size: var(--step-0); }
+
+.card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--step--1);
+  color: var(--card-muted);
+}
+
+/* Actions are real `.btn` elements (components/button), not bespoke text
+   links — one uniform, short, functional control for every destination a
+   card can point at. `flex-wrap` keeps two buttons (View + Download) from
+   overflowing a narrow phone width instead of shrinking illegibly. */
+.card__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+
+@container (min-width: 26rem) {
+  .card { --card-pad: var(--space-6); }
+  .card--compact { --card-pad: var(--space-4); }
+}
+
+/* ─── Row variant: an accordion list, not a stack of cards ──────────────────
+   Declared AFTER the @container block above, which would otherwise win on
+   --card-pad at wide slots and pad the rows by --space-6.
+
+   A row is full-width and boxless: no fill, radius or shadow of its own, so
+   the hairline under each row is what separates them (the grid gap is zeroed
+   in docfinder.css for the same reason). Chrome off means the rows read as
+   one list rather than 32 mini-cards, which is the point of the treatment —
+   Certifications and Skills scan by title before anything is opened. */
+.card--row {
+  background: transparent;
+  border: 0;
+  border-block-end: var(--border-1) solid var(--color-border);
+  border-radius: 0;
+  box-shadow: none;
+  --card-pad: var(--space-4);
+  /* Inline padding so the zebra fill below has room around the text — the
+     transparent rows needed none, but a colored bar with text touching its
+     edge reads as a highlight stripe, not a row. */
+  padding-inline: var(--space-4);
+}
+.card--row:hover,
+.card--row:has(.card__toggle:hover) {
+  box-shadow: none;
+  transform: none;
+  border-color: var(--color-border);
+}
+/* The full-card wash and glow blob are card chrome; on a boxless row they
+   would paint past the hairline into the neighbouring rows. */
+.card--row::before,
+.card--row::after { display: none; }
+
+/* Header on one line: the icon sits inline before the title instead of on
+   its own line above it (a 2.4rem tile per row would triple the list height),
+   and the accent underline bar is dropped — one bar per row across 32 rows
+   is noise, and the bar's job is to make a lone card title pop. */
+.card--row .card__toggle { padding-block: var(--card-pad); padding-inline: 0; }
+.card--row .card__icon {
+  display: inline-flex;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  margin: 0;
+}
+.card--row .card__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--step-0);
+}
+.card--row .card__titletext { display: inline; }
+.card--row .card__titletext::after { display: none; }
+
+/* The chevron lives in the slot .card__toggle already reserved with
+   space-between (it had a single child, so the slot was never filled).
+   ::before, because ::after is the hover shine. order:1 puts it after the
+   title, which has the default order of 0. A border-box "L" rotated 45deg
+   is the classic two-stroke chevron: closed points down, open points up. */
+.card--row .card__toggle::before {
+  content: '';
+  order: 1;
+  flex: none;
+  inline-size: .5rem;
+  block-size: .5rem;
+  margin-inline-start: auto;
+  border-inline-end: 2px solid var(--color-text-muted);
+  border-block-end: 2px solid var(--color-text-muted);
+  transform: rotate(45deg);
+  transition: transform var(--card-dur) var(--ease-out);
+}
+.card--row .card__toggle:hover::before { border-color: var(--color-accent); }
+.card--row .card__disclosure[open] .card__toggle::before {
+  transform: rotate(-135deg);
+}
+
+.card--row .card__bodyinner { padding: 0 0 var(--space-5); }
+.card--row .card__desc { font-size: var(--step--1); }
+
+/* ─── Zebra fills: the rows must be visible against the page ────────────────
+   Transparent rows on the warm-50 canvas read as "no bar at all", and plain
+   off-white would sit ~2% off the same canvas — the same invisibility. So:
+   white on the odd rows, --card-row-tint on the even ones (vars file: pink
+   in BOTH themes, deliberately riding the primitive rather than
+   --color-highlight). nth-child counts inside each grid, so Certifications' eight
+   groups each restart the rhythm, exactly like cvline's grouped stacks.
+
+   The selector anchors on .docfinder__item (the grid's child): the article
+   is the ONLY child of its item, so .card--row:nth-child(...) would match
+   "odd" 100% of the time and never alternate. */
+.docfinder--rows .docfinder__item:nth-child(odd) .card--row {
+  background: var(--color-surface);
+}
+.docfinder--rows .docfinder__item:nth-child(even) .card--row {
+  background: var(--card-row-tint);
+}
+/* Hover: the neutral gray wash, declared after the zebra pair at
+   matching-or-higher specificity, or the nth-child rules would pin a
+   hovered row back to its own fill and hover would show nothing. The
+   header's own hover wash is transparent for rows (vars file), so this
+   one rule is the entire hover treatment — no pink, no green. */
+.docfinder--rows .docfinder__item .card--row:hover,
+.docfinder--rows .docfinder__item .card--row:has(.card__toggle:hover) {
+  background: var(--card-row-hover);
+}
+
+/* ─── Story card (prototype port) ─────────────────────────────────────────
+   Always-open row: pill + year header, issuer line, dashed rule over the
+   action foot. Opt-in via the `story` modifier (case competitions,
+   projects); disclosure cards are untouched. */
+.card--story .card__header { padding-block-end: var(--space-2); }
+
+.card__storytop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block-end: var(--space-3);
+}
+
+.card__pill {
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--step--2);
+  font-weight: var(--fw-semi);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-full);
+}
+
+.card__year {
+  margin-inline-start: auto;
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+  color: var(--card-muted);
+}
+
+.card__issuer {
+  margin: var(--space-2) 0 0;
+  font-size: var(--step--1);
+  line-height: var(--lh-snug);
+  color: var(--card-muted);
+}
+
+.card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px dashed var(--card-border);
+}
+
+.card--story .card__foot .card__actions {
+  margin-block-start: 0;
+  margin-inline-start: auto;
+}
+
+/* The row grid runs zero-gap (hairlines separate entries), but a story card
+   is a full bordered box, so it needs the room a gap would have given it. */
+.docfinder--rows .docfinder__item:has(.card--story) + .docfinder__item:has(.card--story) {
+  margin-block-start: var(--space-4);
+}
+
+/* ─── Notice (prototype port): the on-request callout ────────────────────
+   Flat card with an accent bar down the inline start. No lift on hover: it
+   informs, it is not a destination, and a card that rises under the cursor
+   promises a click it cannot keep. */
+.card--notice {
+  border-inline-start: 3px solid var(--color-accent);
+}
+.card--notice:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: var(--card-border);
+  border-inline-start-color: var(--color-accent);
+}
+.card--notice .card__meta span {
+  font-size: var(--step--1);
+  line-height: var(--lh-snug);
+  color: var(--card-muted);
+}
+.card--notice .card__meta a {
+  color: var(--color-accent);
+  font-weight: var(--fw-semi);
+}

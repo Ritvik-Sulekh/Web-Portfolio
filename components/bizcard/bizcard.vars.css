@@ -1,0 +1,26 @@
+/* components/bizcard/bizcard.vars.css — L3. Every value is an existing L2
+   role — no new colour anywhere (R2). */
+
+.bizcard {
+  /* Landscape, like a real business card (the reference is ~638x340 — 1.9:1)
+     — the earlier 22rem made it read as a narrow portrait panel with a big
+     empty gap where the logo will go, instead of a wide, tight card. */
+  --bc-w:        34rem;
+  --bc-bg:       var(--color-surface);
+  --bc-border:   var(--color-border);
+  --bc-shadow:   var(--shadow-2);
+  --bc-radius:   var(--radius-3);
+
+  /* Name, brand and the contact row all read as the one accent colour,
+     matching the reference card rather than the site's usual neutral body
+     text — this card is meant to look printed, not like a page section. */
+  --bc-name-fg:  var(--color-accent);
+  --bc-role-fg:  var(--color-text-muted);
+  --bc-brand-fg: var(--color-accent);
+
+  --bc-tag-bg:   var(--color-accent);
+  --bc-tag-fg:   var(--color-on-accent);
+
+  --bc-rule:     var(--color-border-strong);
+  --bc-link-hov: var(--color-hover-fg);
+}

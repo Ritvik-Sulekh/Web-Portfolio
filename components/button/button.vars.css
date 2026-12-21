@@ -1,0 +1,60 @@
+/* components/button/button.vars.css — L3. The button's entire visual identity.
+   Every variant is a token override; no declaration is ever repeated (R1). */
+
+.btn {
+  --btn-bg:        transparent;
+  --btn-fg:        var(--color-text);
+  --btn-border:    var(--color-border-strong);
+  --btn-bg-hover:  var(--color-hover-bg);
+  --btn-fg-hover:  var(--color-hover-fg);
+  --btn-border-hover: var(--color-hover-border);
+
+  --btn-pad-y:     var(--space-3);
+  --btn-pad-x:     var(--space-5);
+  --btn-gap:       var(--space-2);
+  --btn-radius:    var(--radius-2);
+  --btn-font:      var(--step-0);
+  --btn-weight:    var(--fw-medium);
+  --btn-min-h:     2.75rem;      /* 44px — accessibility hit-area floor */
+
+  --btn-lift:      0px;
+  --btn-press:     0px;
+  --btn-shadow:    none;
+  --btn-dur:       var(--dur-fast);
+  --btn-transform: translateY(0);
+  --btn-shadow-hover: var(--shadow-1);
+}
+
+/* Primary is already accent-filled, so a tint would be invisible: it swaps
+   the whole fill green -> pink on hover. The label stays on-accent — never
+   the hover foreground, which would be green-on-pink. */
+.btn--primary {
+  --btn-bg:       var(--color-accent);
+  --btn-fg:       var(--color-on-accent);
+  --btn-fg-hover: var(--color-on-accent);
+  --btn-border:   transparent;
+  --btn-bg-hover: var(--color-highlight);
+  --btn-border-hover: transparent;
+  --btn-shadow:   var(--shadow-1);
+}
+
+.btn--ghost {
+  --btn-border:   transparent;
+  --btn-border-hover: transparent;
+  --btn-pad-x:    var(--space-3);
+}
+
+.btn--quiet {
+  --btn-border:   transparent;
+  --btn-border-hover: transparent;
+  --btn-fg:       var(--color-text-muted);
+  --btn-pad-x:    var(--space-3);
+}
+
+.btn--sm { --btn-pad-y: var(--space-2); --btn-pad-x: var(--space-3);
+           --btn-font: var(--step--1); --btn-min-h: 2.25rem; }
+.btn--lg { --btn-pad-y: var(--space-4); --btn-pad-x: var(--space-6);
+           --btn-font: var(--step-1);  --btn-min-h: 3.25rem; }
+
+.btn--icon { --btn-pad-x: var(--space-3); --btn-radius: var(--radius-full); }
+.btn--block { --btn-width: 100%; }
