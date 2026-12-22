@@ -1,9 +1,0 @@
-/* components/hero/sub/ctagroup/ctagroup.vars.css — L3 */
-
-.ctagroup {
-  --cg-gap:      var(--space-3);
-  --cg-mt:       var(--space-2);
-  --cg-justify:  flex-start;
-}
-
-.ctagroup--center { --cg-justify: center; }
