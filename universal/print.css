@@ -1,0 +1,48 @@
+/* universal/print.css — the résumé must print clean on one page.
+   Recruiters do print. */
+
+@media print {
+  :root {
+    --color-bg: #fff;
+    --color-surface: #fff;
+    --color-surface-alt: #fff;
+    --color-text: #000;
+    --color-text-soft: #222;
+    --color-text-muted: #444;
+    --color-border: #bbb;
+    --color-accent: #000;
+    --shadow-1: none;
+    --shadow-2: none;
+  }
+
+  @page { margin: 14mm; }
+
+  .navbar, .footer, .hero__glow, .btn, .tablist__tabs, .u-skip { display: none !important; }
+
+  /* base.css pins the navbar/footer on screen by making `main` the only
+     scrolling box inside a fixed-height body — paper has no viewport to fix
+     anything to, and a browser that honours overflow:auto during print would
+     clip the résumé to one screen's worth instead of flowing it across
+     pages. Print gets plain, unconstrained document flow. */
+  html, body { height: auto; overflow: visible; }
+  main { overflow: visible; }
+
+  body { font-size: 10.5pt; line-height: 1.42; }
+
+  h1 { font-size: 20pt; }
+  h2 { font-size: 13pt; break-after: avoid; }
+  h3 { font-size: 11pt; break-after: avoid; }
+
+  .section { padding-block: var(--space-4); border: 0; }
+  .card, .quote, .timeline__item { break-inside: avoid; box-shadow: none; }
+  /* Cards are a click-to-open <details> disclosure on screen; paper has no
+     click, so every body prints open regardless of the `open` attribute, and
+     the +/- chevron (a screen-only affordance) hides. */
+  .card__disclosure > :not(summary) { display: block !important; }
+  .card__toggle::after { display: none; }
+
+  a { color: #000; text-decoration: none; }
+  /* Expose destinations that would otherwise be lost on paper. */
+  .prose a::after, .footerlinks a::after { content: " (" attr(href) ")"; font-size: 9pt; color: #555; }
+  a[href^="#"]::after { content: ""; }
+}

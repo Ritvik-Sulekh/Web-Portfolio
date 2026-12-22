@@ -1,0 +1,46 @@
+/* universal/motion.css
+ *
+ * DELIBERATELY ALMOST EMPTY (D44). The baseline is a static page. Scroll
+ * reveals, cross-document view transitions and hover lifts were all removed:
+ * each was free in bytes, and none of them helped anyone find anything.
+ *
+ * Interaction gets added back one piece at a time, each justified by what it
+ * lets a reader DO. What remains is the minimum:
+ *   - a colour/background transition so state changes are not a hard cut
+ *   - the reduced-motion kill switch, which is not optional
+ */
+
+:root {
+  --t-quick: var(--dur-fast) var(--ease-out);
+}
+
+/* The one motion the site keeps: state changes fade rather than snap. */
+a, button, .btn, .navlinks__item, .searchbar__opt, .footerlinks__icon, .card {
+  transition: background-color var(--t-quick), color var(--t-quick),
+              border-color var(--t-quick);
+}
+
+/* The landing indicator for a `#q=` deep link (universal/deeplink.js): the
+   CARD the search term resolved to is washed light pink and ringed, so a
+   reader scanning the page has a box to go to rather than a word to hunt for,
+   then it fades back on its own. Light pink comes from the pink scale rather
+   than --color-highlight, so the cue reads the same in both themes no matter
+   how that role is mapped. The doubled selector is deliberate: .card sets
+   its own background and is bundled AFTER this file, so a single class would
+   lose the tie on order. Token colour only; the kill switch below flattens
+   the fade for readers who ask for less motion. */
+.u-flash.u-flash {
+  background-color: color-mix(in oklab, var(--pink-300) 40%, transparent);
+  outline: 3px solid color-mix(in oklab, var(--pink-300) 75%, transparent);
+  outline-offset: 3px;
+  transition: background-color var(--t-quick), outline-color var(--t-quick);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
