@@ -1,0 +1,209 @@
+/* components/hero/hero.css */
+
+.hero {
+  position: relative;
+  padding-block: var(--hero-pad-y);
+  background: var(--hero-bg);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Card chrome for the tinted home hero — the same recipe the surface
+   sections use (section.css): rounded, inset from the page edge so it reads
+   as a card floating on the background wash, with the one hairline shadow.
+   Bottom margin is zeroed because the Portfolio card below already carries
+   its own --space-4 top margin; keeping both would double the seam. */
+.hero--tint {
+  border-radius: var(--radius-4);
+  margin: var(--space-4) var(--space-4) 0;
+  box-shadow: var(--shadow-1);
+}
+
+/* Home only. `:not(.hero--page)` is the whole hook: index is the one page that
+   renders a bare hero, so no body class or data attribute is needed. min-height
+   is a floor, not a fixed height, so a short viewport still scrolls rather than
+   clipping the text. */
+.hero:not(.hero--page) {
+  display: grid;
+  align-content: center;
+  min-height: var(--hero-home-min);
+}
+
+/* When a section follows the hero on the home page, remove the min-height
+   and let the hero size to its content so both fit within the viewport. */
+.hero:not(.hero--page):has(+ .section) {
+  min-height: 0;
+}
+
+/* Home page: when a hero is followed by a section, make main a flex column
+   so both share the available viewport space. The hero still GROWS to fill
+   leftover space, but min-height:min-content stops it shrinking BELOW its
+   content: the earlier `min-height:0` + `overflow-y:hidden` pair silently
+   clipped the top (eyebrow, h1) and the bottom (meta chips) whenever the
+   copy outgrew the viewport, with no scroll to recover them. main scrolls
+   instead; one-screen home pages stay one screen. */
+main:has(.hero:not(.hero--page) + .section) {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+main:has(.hero:not(.hero--page) + .section) .hero {
+  flex: 1 1 auto;
+  min-height: min-content;
+}
+
+main:has(.hero:not(.hero--page) + .section) .section {
+  flex: 0 0 auto;
+}
+
+/* Below the nav breakpoint base.css hands scrolling back to the document, so
+   `main` is no longer a scroll box — and this rule, which is more specific
+   than any `main` rule base.css could write, would put the pane straight back
+   and clip the green card to it again. Same selector, later in the same file,
+   so it wins the tie on source order. */
+@media (max-width: 56rem) {
+  main:has(.hero:not(.hero--page) + .section) { overflow-y: visible; }
+}
+
+/* Generated backdrop: gradient wash + hairline grid. No image request. */
+.hero__glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to right, var(--hero-grid-ink) 1px, transparent 1px) 0 0 /
+      var(--hero-grid-size) var(--hero-grid-size),
+    linear-gradient(to bottom, var(--hero-grid-ink) 1px, transparent 1px) 0 0 /
+      var(--hero-grid-size) var(--hero-grid-size),
+    var(--hero-glow);
+  mask-image: radial-gradient(75% 70% at 50% 0%,
+    var(--hero-mask-ink) 20%, transparent 78%);
+  pointer-events: none;
+}
+
+.hero__inner::before {
+  content: '';
+  position: absolute;
+  inset: -2rem -4rem;
+  background:
+    radial-gradient(ellipse 60% 50% at 30% 20%, var(--color-accent-soft) 0%, transparent 50%),
+    radial-gradient(ellipse 40% 40% at 70% 80%, var(--color-accent-muted) 0%, transparent 40%);
+  opacity: .6;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.hero__inner {
+  width: min(100% - (var(--space-5) * 2), var(--container));
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: var(--hero-align);
+  text-align: var(--hero-text-align);
+  gap: var(--hero-gap);
+  animation: hero-fade-in var(--dur-slow) var(--ease-out) both;
+}
+
+@keyframes hero-fade-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* With an aside (the profile picture on home), the hero becomes a ROW: the
+   picture sits beside the text rather than above it, so it costs no vertical
+   space and home still fits one screen (D63, D97). */
+.hero__inner:has(.hero__body) {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.hero__body {
+  display: flex;
+  flex-direction: column;
+  align-items: var(--hero-align);
+  gap: var(--hero-gap);
+  min-width: 0;
+  /* Fills the space between aside and trailing, so THEY sit at the row's two
+     edges instead of everything bunching up on one side. */
+  flex: 1;
+}
+
+/* A trailing graphic (the home page globe) never shrinks to make room for
+   text — same reasoning as the avatar on the other side. */
+.hero__inner > :last-child:not(.hero__body) { flex: none; }
+
+@media (max-width: 40rem) {
+  .hero__inner:has(.hero__body) {
+    flex-direction: column;
+    align-items: var(--hero-align);
+    gap: var(--hero-gap);
+  }
+}
+
+/* No font-size here, on purpose: this element is also .u-eyebrow, so it takes
+   --step--1 from base.css and sits under the title, which resolves to --step-4
+   through --hero-title-size. A size on this rule would override .u-eyebrow for
+   the hero alone, which is precisely what the 2026-12-18 swap did and what was
+   reverted the same day. The colour is the plain muted-text token rather than a
+   --hero-* knob: no variant ever recoloured it (one value, one use — the
+   --hero-glow case). */
+.hero__eyebrow { color: var(--color-text-muted); }
+
+/* Achievement pill above the title (blog posts): accent wash + accent ink,
+   mono uppercase so it reads with the eyebrow it sits beside. */
+.hero__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  border: var(--border-1) solid color-mix(in oklab, var(--color-accent) 35%, transparent);
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  font-weight: var(--fw-semi);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.hero__title {
+  font-size: var(--hero-title-size);
+  color: var(--hero-title-fg);
+  max-width: var(--hero-measure);
+  text-wrap: balance;
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.1;
+}
+
+.hero__title em {
+  font-style: normal;
+  color: var(--hero-accent);
+}
+
+.hero__lead {
+  font-size: var(--hero-lead-size);
+  line-height: 1.6;
+  color: var(--hero-lead-fg);
+  max-width: var(--hero-lead-measure);
+  letter-spacing: -.01em;
+}
+
+.hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  font-size: var(--step--1);
+  color: var(--color-text-muted);
+}
+.hero__meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  background: var(--color-surface);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+}
