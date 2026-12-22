@@ -1,0 +1,51 @@
+/* components/navbar/sub/searchbar/searchbar.vars.css — L3 */
+
+.searchbar {
+  --sb-h:          2rem;
+  /* What .searchbar__field actually sizes itself with. There used to be a
+     second token, --sb-w, that no rule ever read — so overriding it on mobile
+     changed nothing, and the field stayed 12rem wide on a phone. */
+  --sb-w-focus:    12rem;
+  --sb-bg:         var(--color-accent-soft);
+  --sb-bg-focus:   var(--color-bg);
+  --sb-bg-hover:   var(--color-bg);
+  --sb-icon:       var(--color-accent);
+  --sb-icon-hover: var(--color-accent);
+  --sb-border:     var(--color-accent);
+  --sb-border-hover: var(--color-accent);
+  --sb-border-focus: var(--color-accent);
+  --sb-fg:         var(--color-text);
+  --sb-placeholder:var(--color-text-muted);
+  --sb-radius:     var(--radius-full);
+  --sb-pad-x:      var(--space-3);
+  --sb-font:       var(--step--1);
+  --sb-dur:        var(--dur-base);
+
+  /* Results panel - command palette style */
+  --sb-panel-bg:     var(--color-surface);
+  --sb-panel-border: var(--color-border);
+  --sb-panel-shadow: var(--shadow-3);
+  --sb-panel-radius: var(--radius-4);
+  --sb-panel-w:      34rem;
+  --sb-panel-max-h:  60vh;
+
+  --sb-opt-radius:   var(--radius-2);
+  --sb-opt-pad:      var(--space-2) var(--space-3);
+  --sb-opt-fg:       var(--color-text);
+  --sb-opt-desc-fg:  var(--color-text-muted);
+
+  --sb-opt-active:     var(--color-accent-soft);
+  --sb-opt-active-fg:  var(--color-accent);
+  --sb-mark-fg:        var(--color-accent);
+}
+
+/* Mobile mode: the pill becomes a 44px square — the size a finger needs, and
+   small enough to sit beside the logo and the menu button instead of on top
+   of them (see searchbar.css). */
+@media (pointer: coarse), (max-width: 56rem) {
+  .searchbar { --sb-w-focus: 2.75rem; --sb-h: 2.75rem; }
+}
+
+@supports not (color: color-mix(in oklab, red, blue)) {
+  .searchbar { --sb-bg: var(--color-accent-soft); }
+}

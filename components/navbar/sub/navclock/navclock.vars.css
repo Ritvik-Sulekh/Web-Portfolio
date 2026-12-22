@@ -1,0 +1,12 @@
+/* components/navbar/sub/navclock/navclock.vars.css — L3 */
+
+.navclock {
+  --nc-font:   var(--font-mono);
+  --nc-size:   var(--step--2);
+  /* muted, not soft: soft is now pink-600 and so is --color-hover-fg, which
+     would have made hovering the clock change nothing at all (D105). */
+  --nc-fg:     var(--color-text-muted);
+  --nc-fg-hover: var(--color-hover-fg);
+  --nc-pad-x:  var(--space-2);
+  --nc-min-w:  11ch;
+}

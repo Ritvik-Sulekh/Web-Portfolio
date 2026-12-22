@@ -1,0 +1,22 @@
+/* components/navbar/sub/navcal/navcal.vars.css — L3
+   Reads L2 roles only, so the calendar re-themes with everything else. */
+
+.navcal {
+  --cal-bg:        var(--color-surface);
+  --cal-border:    var(--color-border);
+  --cal-fg:        var(--color-text);
+  --cal-fg-soft:   var(--color-text-soft);
+  --cal-today-bg:  var(--color-highlight);
+  /* --color-on-accent, not a fixed white: the highlight is dark in light mode
+     and LIGHT in dark mode (D113), so a hardcoded white label was already
+     unreadable on the dark-mode chip before green made it obvious. */
+  --cal-today-fg:  var(--color-on-accent);
+  --cal-hover-bg:  var(--color-hover-bg);
+  --cal-hover-fg:  var(--color-hover-fg);
+  --cal-radius:    var(--radius-2);
+  --cal-shadow:    var(--shadow-2);
+  --cal-pad:       var(--space-3);
+  --cal-gap:       var(--space-1);
+  --cal-size:      var(--step--2);
+  --cal-cell:      1.625rem;
+}

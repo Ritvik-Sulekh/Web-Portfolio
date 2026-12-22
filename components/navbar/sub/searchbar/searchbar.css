@@ -1,0 +1,324 @@
+/* components/navbar/sub/searchbar/searchbar.css */
+
+.searchbar { position: relative; }
+
+/* Static pill: always visible, no expand/collapse animation.
+   White background with green border, matching the modal search bar. */
+.searchbar__field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: var(--sb-w-focus);
+  height: var(--sb-h);
+  padding-inline: var(--sb-pad-x);
+  background: var(--color-surface);
+  border: var(--border-1) solid var(--sb-border);
+  border-radius: var(--sb-radius);
+  color: var(--sb-icon);
+  cursor: pointer;
+  transition: background-color var(--sb-dur) var(--ease-out),
+              border-color var(--sb-dur) var(--ease-out),
+              box-shadow var(--sb-dur) var(--ease-out);
+}
+
+.searchbar__field:hover {
+  background: var(--sb-bg-hover);
+  border-color: var(--sb-border-hover);
+  color: var(--sb-icon-hover);
+}
+
+.searchbar__field:focus-within {
+  background: var(--sb-bg-focus);
+  border-color: var(--sb-border-focus);
+  color: var(--sb-icon);
+  cursor: text;
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+.searchbar__input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  opacity: 1;
+  background: none;
+  border: 0;
+  outline: none;
+  color: var(--sb-fg);
+  font-size: var(--sb-font);
+}
+
+.searchbar__input::placeholder { color: var(--sb-placeholder); }
+.searchbar__input::-webkit-search-cancel-button { display: none; }
+/* The panel input is also type=search: without this WebKit draws its OWN
+   clear × next to the custom close badge — two crosses in one box. */
+.searchbar__panelinput::-webkit-search-cancel-button { display: none; }
+
+
+/* ─── Overlay & Modal ─── */
+.searchbar__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-search);
+  background: rgb(0 0 0 / .4);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity var(--sb-dur) var(--ease-out);
+}
+.searchbar__overlay[hidden] { display: none; }
+.searchbar__overlay.is-visible { opacity: 1; }
+
+.searchbar__modal {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-search) + 1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 15vh var(--space-5) var(--space-5);
+  pointer-events: none;
+}
+.searchbar__modal[hidden] { display: none; }
+
+.searchbar__modalsearch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: min(100%, 36rem);
+  padding: var(--space-4) var(--space-5);
+  /* Reserve room on the right so long queries never run under the corner
+     close badge (2.25rem badge, bleeding out by --space-2). */
+  padding-inline-end: calc(var(--space-5) + 1.75rem);
+  background: var(--color-surface);
+  border: var(--border-1) solid var(--sb-panel-border);
+  border-radius: var(--radius-4);
+  box-shadow: var(--sb-panel-shadow);
+  pointer-events: auto;
+  color: var(--sb-icon);
+}
+
+.searchbar__modalresults {
+  background: var(--color-surface);
+}
+
+.searchbar__modalsearch:focus-within {
+  border-color: var(--sb-border-focus);
+  box-shadow: 0 0 0 4px var(--color-accent-soft), var(--sb-panel-shadow);
+}
+
+.searchbar__panelinput {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-2) 0;
+  background: none;
+  border: 0;
+  outline: none;
+  color: var(--sb-fg);
+  font-size: var(--step-1);
+}
+
+.searchbar__panelinput::placeholder { color: var(--sb-placeholder); }
+
+/* Close badge pinned INSIDE the white box, vertically centered on the right
+   edge (it used to sit in the top corner and, before that, bleed half-out).
+   `translate` rather than `transform` for the centering: the :active rule
+   below owns `transform`, so it would overwrite a translateY here.
+   Resting state reuses the highlight tint tokens so it always reads as a
+   close button, not a neutral icon that only appears on hover. */
+.searchbar__close {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  right: var(--space-1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  background: var(--color-hover-bg);
+  border: none;
+  border-radius: var(--radius-full);
+  color: var(--color-hover-fg);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out),
+              color var(--dur-fast) var(--ease-out),
+              transform var(--dur-fast) var(--ease-out);
+}
+.searchbar__close:hover { background: var(--color-hover-fg); color: var(--color-surface); }
+.searchbar__close:active { transform: scale(0.92); }
+
+.searchbar__modalresults {
+  width: min(100%, 36rem);
+  max-height: 60vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-block-start: var(--space-4);
+  padding: var(--space-2);
+  background: var(--sb-panel-bg);
+  border: var(--border-1) solid var(--sb-panel-border);
+  border-radius: var(--radius-4);
+  box-shadow: var(--sb-panel-shadow);
+  pointer-events: auto;
+}
+
+.searchbar__group + .searchbar__group { margin-block-start: var(--space-2); }
+
+.searchbar__grouplabel {
+  padding: var(--space-1) var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  font-weight: var(--fw-semi);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.searchbar__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+
+.searchbar__opt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--sb-opt-radius);
+  color: var(--sb-opt-fg);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out),
+              color var(--dur-fast) var(--ease-out);
+}
+
+.searchbar__opt[aria-selected="true"] {
+  background: var(--sb-opt-active);
+  color: var(--sb-opt-active-fg);
+}
+.searchbar__opt { font-weight: var(--fw-medium); font-size: var(--step--1); }
+.searchbar__opt mark { background: none; color: var(--sb-mark-fg); font-weight: var(--fw-semi); padding: 0; margin: 0; }
+.searchbar__opt-icon { flex: none; width: 1.15em; height: 1.15em; color: var(--sb-icon); }
+/* Footnote on content-only matches: why the page matched. currentColor +
+   opacity (not a fixed grey) keeps it readable on the selected row too. */
+.searchbar__contains {
+  margin-inline-start: auto;
+  font-size: var(--step--2);
+  font-weight: 400;
+  opacity: .7;
+  white-space: nowrap;
+}
+.searchbar__opt[aria-selected="true"] .searchbar__opt-icon { color: var(--sb-opt-active-fg); }
+
+/* Home row, pinned above the category groups. Metrics mirror a
+   .searchbar__opt row exactly (same padding, font, icon size) so it reads as
+   the same kind of button; only the hairline below sets it apart as fixed. */
+.searchbar__home {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  margin-block-end: var(--space-2);
+  border-block-end: var(--border-1) solid var(--sb-panel-border);
+  border-radius: var(--sb-opt-radius);
+  font-weight: var(--fw-medium);
+  font-size: var(--step--1);
+  color: var(--sb-opt-fg);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out),
+              color var(--dur-fast) var(--ease-out);
+}
+.searchbar__home svg { flex: none; width: 1.15em; height: 1.15em; color: var(--sb-icon); }
+.searchbar__home:hover,
+.searchbar__home:focus-visible {
+  background: var(--sb-opt-active);
+  color: var(--sb-opt-active-fg);
+}
+.searchbar__home:hover svg,
+.searchbar__home:focus-visible svg { color: var(--sb-opt-active-fg); }
+
+.searchbar__kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.1em 0.4em;
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  color: var(--color-text-muted);
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-1);
+}
+
+/* Panel search bar - static input at top of results panel */
+.searchbar__panelsearch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-block-end: var(--border-1) solid var(--sb-panel-border);
+  color: var(--sb-icon);
+  position: sticky;
+  top: 0;
+  background: var(--sb-panel-bg);
+  z-index: 1;
+}
+
+.searchbar__panelinput {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-2) 0;
+  background: none;
+  border: 0;
+  outline: none;
+  color: var(--sb-fg);
+  font-size: var(--step--1);
+}
+
+.searchbar__panelinput::placeholder { color: var(--sb-placeholder); }
+
+.searchbar__panelresults {
+  padding: var(--space-2);
+}
+
+.searchbar__empty {
+  padding: var(--space-4) var(--space-3);
+  font-size: var(--step--1);
+  color: var(--color-text-muted);
+}
+
+/* No JS: the field degrades to a link to the full page index. */
+.searchbar__fallback { display: none; }
+@media (scripting: none) {
+  .searchbar__field { display: none; }
+  .searchbar__fallback { display: inline-flex; }
+}
+
+/* Mobile mode: the field collapses to a square icon button.
+   A 12rem field overflowed .navbar__actions at 390px and sat on top of
+   .navbar__toggle, so the menu button underneath could not be tapped at all —
+   and there is no Ctrl key on a phone for the hint to name.
+
+   The input keeps its box: it is the tap target that opens the palette and
+   what "/" and Ctrl+K focus, so it is made invisible rather than removed. A
+   `display: none` input cannot be focused, which would leave the icon wired
+   to nothing.
+
+   The old `max-width: 40rem` rule here expanded the field over the bar on
+   hover/focus so a wide pill would not push the bar wider. With a 44px
+   square there is nothing to push, and expanding it would only paint an empty
+   pill across the navbar every time the palette opened. */
+@media (pointer: coarse), (max-width: 56rem) {
+  .searchbar__field { justify-content: center; padding-inline: 0; }
+  .searchbar__input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .searchbar__kbd { display: none; }
+}
+
+/* The results panel is sized in rem, so 34rem would overrun a phone screen. */
+@media (max-width: 40rem) {
+  .searchbar { --sb-panel-w: 19rem; }
+}

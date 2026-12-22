@@ -1,0 +1,34 @@
+/* components/navbar/sub/navclock/navclock.css
+   Mono, so the width does not jitter as the digits change. min-width reserves
+   the space before JS fills it, which keeps the bar from shifting on load. */
+
+.navclock {
+  position: relative;          /* anchor for the calendar popover */
+  flex: none;
+  display: flex;
+  align-items: center;
+  align-self: stretch;         /* full bar height, so the hover target is the
+                                  whole corner rather than the text's x-height */
+}
+
+.navclock__now {
+  min-width: var(--nc-min-w);
+  padding-inline: var(--nc-pad-x);
+  font-family: var(--nc-font);
+  font-size: var(--nc-size);
+  font-variant-numeric: tabular-nums;
+  color: var(--nc-fg);
+  white-space: nowrap;
+  text-align: end;
+  cursor: default;
+}
+
+/* Clock is always visible; JS fills the time at runtime. */
+
+.navclock:hover .navclock__now { color: var(--nc-fg-hover); }
+
+/* The bar is already carrying logo, search, theme and the menu button on a
+   phone. The clock is the first thing to go. */
+@media (max-width: 56rem) {
+  .navclock { display: none; }
+}
